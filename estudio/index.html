@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verificador de modelos meteorológicos</title>
+<meta name="claude:search" content="Estudio y diseño de un verificador de modelos de predicción meteorológica (ECMWF, AIFS, GFS, ICON, UKMO, GEM) para ciudades de España. Muestra un piloto real con el error de la temperatura máxima y el acierto de lluvia a 1, 3, 5 y 7 días, qué herramientas existen ya, qué datos históricos hay y cómo montarlo para que funcione a diario. Página larga con gráficos de líneas, puntos y barras, estilo informe meteorológico.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1220);--ink:light-dark(#0c1a2e,#e8eef7);--mute:light-dark(#4d5b70,#9fb0c6);
+--line:light-dark(#d9e1ec,#22324a);--sky:light-dark(#0d47a1,#0d2c5c);--skyink:#ffffff;--card:light-dark(#f2f6fb,#111d31);
+--acc:#ff4a2b;
+--c-ifs:light-dark(#1565c0,#5aa2ff);--c-aifs:light-dark(#e0301e,#ff6a55);--c-gfs:light-dark(#d68a00,#f6b73c);
+--c-icon:light-dark(#11897a,#3cc9b5);--c-ukmo:light-dark(#7046c4,#a98af0);--c-gem:light-dark(#6b7787,#a4b0bf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,5.2vw,54px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
+p{margin:0 0 .9em;max-width:70ch}a{color:inherit}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.sky{background:var(--sky);color:var(--skyink)}.sky .mute{color:#c9d8f2}
+.mute{color:var(--mute)}.small{font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--card)}
+.scroll{overflow-x:auto}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 6px}
+.kpi b{display:block;white-space:nowrap;font:700 clamp(30px,4vw,44px)/1 "Barlow Condensed",sans-serif}
+.kpi span{font-size:14px;color:var(--mute);display:block;margin-top:4px}
+svg text{font-family:Barlow,sans-serif;font-size:13px;fill:var(--mute)}
+svg .lab{font-weight:600;font-size:14px}
+.chart{width:100%;display:block}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:14px;padding:18px 20px}
+.sky .card{background:rgba(255,255,255,.09)}
+.verdict{font:700 clamp(22px,2.6vw,30px)/1.15 "Barlow Condensed",sans-serif;margin:8px 0 18px;max-width:30ch}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--line);margin:0 6px 6px 0}
+.no{background:var(--acc);color:#fff}
+.dot-row{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:10px;height:40px;border-bottom:1px solid var(--line)}
+.track{position:relative;height:100%}
+.track i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--bg)}
+.axis{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;font-size:13px;color:var(--mute)}
+.axis div{position:relative;height:20px}.axis span{position:absolute;transform:translateX(-50%)}
+.keys{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.keys button{font:600 14px Barlow,sans-serif;min-height:40px;padding:6px 12px;border-radius:99px;border:2px solid var(--k);background:transparent;color:var(--ink);cursor:pointer}
+.keys button[aria-pressed=true]{background:var(--k);color:#fff}
+.keys button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tl-row{display:grid;grid-template-columns:120px minmax(0,1fr) 70px;gap:10px;align-items:center;margin:7px 0}
+.tl-bar{position:relative;height:22px;background:var(--line);border-radius:6px}
+.tl-bar i{position:absolute;top:0;bottom:0;right:0;border-radius:6px}
+.tl-ax{display:grid;grid-template-columns:120px minmax(0,1fr) 70px;gap:10px;font-size:13px;color:var(--mute)}
+.tl-ax div{display:flex;justify-content:space-between}
+.case-row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+.case-bar{position:relative;height:30px}
+.case-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:0 6px 6px 0}
+.case-bar em{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;font-weight:700;padding-left:8px;white-space:nowrap}
+.obsline{position:absolute;top:-6px;bottom:-6px;border-left:3px dashed var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--card);border-radius:14px;padding:16px 18px;border-top:4px solid var(--c-ifs)}
+.step h3{font-size:20px}
+.warn{border-left:5px solid var(--acc);padding:14px 18px;background:var(--card);border-radius:0 12px 12px 0;margin:18px 0}
+ul{margin:0 0 1em;padding-left:1.2em}li{margin:.25em 0}
+html{scroll-padding-top:72px}
+@media(prefers-reduced-motion:no-preference){.track i,.case-bar i{transition:left .3s,width .3s}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.tl-row,.tl-ax{grid-template-columns:90px minmax(0,1fr) 54px}.dot-row,.axis{grid-template-columns:78px minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="in hero">
+<div>
+<h1>Hasta 5 días gana el ECMWF clásico; a 7 días, su versión de IA. GFS, el que más falla</h1>
+<p class="mute">Piloto real con 10 ciudades (Madrid, Barcelona, Sevilla, Bilbao, Valencia, A Coruña, Zaragoza, Valladolid, Granada y Murcia), del 1 dic 2025 al 10 dic 2026. Error medio de la temperatura máxima frente al reanálisis ERA5, según con cuántos días de antelación se hizo la previsión.</p>
+<div class="kpis">
+<div class="kpi"><b style="color:var(--c-aifs)">1,9 °C</b><span>ECMWF AIFS (IA) a 7 días</span></div>
+<div class="kpi"><b style="color:var(--c-ifs)">2,2 °C</b><span>ECMWF IFS a 7 días</span></div>
+<div class="kpi"><b style="color:var(--c-gfs)">2,4 °C</b><span>GFS a 7 días</span></div>
+</div>
+<p class="small mute">Ojo: ERA5 lo produce el propio ECMWF y la AIFS se entrenó con él, así que esta "verdad" les favorece. La versión definitiva debe medir contra estaciones de AEMET (ver <a href="#limites">límites</a>).</p>
+</div>
+<figure style="margin:0">
+<svg id="decay" class="chart" height="380" role="img" aria-label="Error medio de la temperatura máxima por modelo según los días de antelación"></svg>
+<figcaption class="small mute">Error absoluto medio de la máxima diaria (°C), mismos días para todos los modelos en cada plazo. ICON y UKMO no tienen archivo a 7 días.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav aria-label="Secciones"><div class="scroll">
+<a href="#existe">¿Existe ya?</a><a href="#datos">¿Hay datos del pasado?</a><a href="#piloto">Piloto</a><a href="#limites">Límites</a><a href="#diseno">Qué medir</a><a href="#app">La app</a><a href="#continuo">Funcionar a diario</a>
+</div></nav>
+
+<section id="existe" class="band sky">
+<div class="in">
+<h2>¿Existe ya? Para España, ciudad a ciudad y a 7 días, no</h2>
+<p class="verdict">Hay verificación oficial y científica de los grandes modelos, pero toda es global o interna. Nadie publica un "ranking" gratuito, continuo y por localidad española.</p>
+<div class="grid3" id="exist"></div>
+</div>
+</section>
+
+<section id="datos" class="band">
+<div class="in grid2">
+<div>
+<h2>Sí hay datos del pasado: más de 5 años para GFS y casi 3 para ECMWF</h2>
+<p>La clave es la <a href="https://open-meteo.com/en/docs/previous-runs-api">Previous Runs API de Open-Meteo</a> (gratuita para uso no comercial). Para cada hora guarda lo que cada modelo predijo 1, 2… 7 días antes. Lo he comprobado consultándola directamente para Madrid.</p>
+<ul>
+<li><b>Plazo máximo archivado:</b> 7 días para ECMWF IFS, AIFS, GFS, GEM y JMA; 6 días para ICON y UKMO; 4 para Météo-France ARPEGE.</li>
+<li><b>Para 10 días</b> (lo que comentas) no hay archivo listo: hay que guardar cada pasada completa desde ya, con la <a href="https://open-meteo.com/en/docs/single-runs-api">Single Runs API</a> o la API normal de previsión.</li>
+<li><b>La "realidad"</b>: estaciones de <a href="https://opendata.aemet.es/">AEMET OpenData</a> (gratis, necesita una clave API que pides tú con tu correo) y, como respaldo, el reanálisis ERA5.</li>
+<li>Hay huecos (por ejemplo GFS a principios de 2024 y UKMO en primavera de 2025), así que el sistema debe tolerar días sin datos.</li>
+</ul>
+</div>
+<div>
+<h3>Desde cuándo hay archivo de cada modelo</h3>
+<p class="small mute">Comprobado con muestreo trimestral a 5 días de plazo; la fecha exacta de inicio puede variar unas semanas.</p>
+<div id="tl"></div>
+<div class="tl-ax"><span></span><div><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div><span></span></div>
+</div>
+</div>
+</section>
+
+<section id="piloto" class="band" style="background:var(--card)">
+<div class="in">
+<h2>El piloto: lo que dijo cada modelo frente a lo que pasó</h2>
+<div class="grid2">
+<div>
+<h3>¿Acierta si lloverá? (día con ≥ 1 mm)</h3>
+<svg id="rain" class="chart" height="300" role="img" aria-label="Porcentaje de días en que cada modelo acertó si llovería o no, según los días de antelación"></svg>
+<p class="small mute">% de días en que acertó "llueve / no llueve". A 7 días la AIFS detecta el 75 % de los días de lluvia; GFS, solo el 42 %.</p>
+</div>
+<div>
+<h3>Ciudad a ciudad, a 7 días</h3>
+<div class="axis"><span></span><div id="cax"></div></div>
+<div id="cities"></div>
+<p class="small mute">Error medio de la máxima (°C), cuanto más a la izquierda, mejor. GFS falla mucho en Bilbao y Sevilla; en Zaragoza fallan todos (¿el cierzo?) y en Barcelona todos andan cerca.</p>
+</div>
+</div>
+
+<h3 style="margin-top:34px">Mes a mes, a 5 días: de abril a julio GFS se dispara</h3>
+<div class="keys" id="mkeys" role="group" aria-label="Resaltar modelo"></div>
+<svg id="month" class="chart" height="300" role="img" aria-label="Error medio mensual de la máxima a 5 días por modelo"></svg>
+<p class="small mute">Error medio de la máxima a 5 días por mes, las 10 ciudades juntas. Pulsa un modelo para resaltarlo. Diciembre de 2026 solo llega al día 10.</p>
+
+<div class="grid2" style="margin-top:34px;align-items:start">
+<div>
+<h3>Máquina del tiempo: Madrid, 9 de abril de 2026</h3>
+<p>Una semana antes, los modelos no se ponían de acuerdo. El ECMWF IFS veía un día fresco y lluvioso (17 °C y 8 mm); la AIFS acertó el día cálido y seco. Este es el tipo de vista que tendría la app para cualquier día y lugar.</p>
+<div id="case"></div>
+<p class="small mute">Barras: máxima prevista 7 días antes. Línea discontinua: lo que pasó según ERA5 (25,6 °C, sin lluvia).</p>
+</div>
+<div>
+<h3>Cómo leer las cifras</h3>
+<table><thead><tr><th>Medida</th><th>Qué significa</th></tr></thead><tbody>
+<tr><td>Error medio (MAE)</td><td>Cuántos grados se equivoca de media, sin importar si por arriba o por abajo.</td></tr>
+<tr><td>Sesgo</td><td>Si tiende a pasarse o a quedarse corto. La AIFS sale 1 °C más fría que ERA5.</td></tr>
+<tr><td>Acierto ±2 °C</td><td>% de días que clava la máxima con menos de 2 °C de error. A 7 días: AIFS 62 %, GFS 56 %.</td></tr>
+<tr><td>Detección de lluvia</td><td>De los días que llovió, cuántos había avisado.</td></tr>
+<tr><td>Falsas alarmas</td><td>De los días que avisó lluvia, cuántos no llovió. A 7 días, ECMWF IFS 43 %, GFS 40 %.</td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+</section>
+
+<section id="limites" class="band">
+<div class="in">
+<h2>Por qué el piloto aún no es el veredicto</h2>
+<div class="grid2">
+<div class="warn"><b>La "verdad" no es neutral.</b> ERA5 es un reanálisis del ECMWF hecho con su modelo IFS, y la AIFS se entrenó para imitarlo. Medir contra ERA5 da ventaja a ambos. Con estaciones reales el orden puede cambiar, sobre todo para la AIFS, que además sale sistemáticamente más fría.</div>
+<div class="warn"><b>Un punto de malla no es una estación.</b> ERA5 tiene celdas de unos 30 km; los modelos, de 9 a 28 km. En la costa, en montaña o en un valle, la celda mezcla mar y tierra o alturas distintas. Hay que corregir por altitud (unos 0,65 °C cada 100 m) y comparar con la estación real.</div>
+<div class="warn"><b>Un año y diez ciudades.</b> Basta para ver diferencias claras (GFS en verano), pero no para ordenar modelos que están a una décima. El estudio completo debería usar unas 50 estaciones y todo el archivo desde 2024.</div>
+<div class="warn"><b>Modelo determinista, no conjunto.</b> A 7–10 días los meteorólogos miran los conjuntos (ENS del ECMWF, GEFS). Verificar sus probabilidades de lluvia es un segundo paso muy interesante.</div>
+</div>
+</div>
+</section>
+
+<section id="diseno" class="band sky">
+<div class="in">
+<h2>Qué medir: puntos, variables y modelos</h2>
+<div class="grid3">
+<div class="card"><h3>Puntos</h3>
+<p>Las ~50 estaciones principales de AEMET (capitales y aeropuertos), agrupadas por clima para ver si un modelo es mejor en unas zonas que en otras:</p>
+<p><span class="tag">Meseta</span><span class="tag">Mediterráneo</span><span class="tag">Cantábrico</span><span class="tag">Valle del Guadalquivir</span><span class="tag">Valle del Ebro</span><span class="tag">Montaña</span><span class="tag">Baleares</span><span class="tag">Canarias</span></p>
+<p class="small mute">Se toma el punto de malla más cercano de cada modelo y se corrige por la diferencia de altura con la estación.</p></div>
+<div class="card"><h3>Variables</h3>
+<ul>
+<li>Temperatura máxima y mínima diarias</li>
+<li>Lluvia: ¿llueve? (≥ 1 mm) y cuánto (categorías 1–5, 5–20, &gt; 20 mm)</li>
+<li>Racha máxima de viento</li>
+<li>Nieve en estaciones de montaña</li>
+<li>Patrón a 500 hPa sobre la Península frente a ERA5: lo que miras en los mapas, para saber qué modelo ve mejor DANAs y dorsales</li>
+</ul></div>
+<div class="card"><h3>Modelos</h3>
+<ul>
+<li><b>ECMWF IFS</b> (europeo, 9 km; el archivo largo es a 25 km) y <b>AIFS</b> (su versión de IA)</li>
+<li><b>GFS</b> (EE. UU., 25 km)</li>
+<li><b>ICON</b> (Alemania, 13 km)</li>
+<li><b>UKMO</b> (Reino Unido, 10 km)</li>
+<li><b>GEM</b> (Canadá) y <b>JMA</b> (Japón)</li>
+<li>Referencia "tonta": persistencia y climatología. Si un modelo no la supera, a ese plazo no aporta.</li>
+</ul></div>
+</div>
+<p style="margin-top:20px">Plazos: 1 a 7 días con el archivo existente; 8 a 10 días solo con lo que se empiece a guardar ahora. Además de medias, la app debe tratar aparte los <b>episodios</b> (olas de calor, DANAs, temporales), que es donde de verdad se ve qué modelo "lo vio venir".</p>
+</div>
+</section>
+
+<section id="app" class="band">
+<div class="in">
+<h2>La app: cinco pantallas</h2>
+<div class="grid3" id="screens"></div>
+</div>
+</section>
+
+<section id="continuo" class="band" style="background:var(--card)">
+<div class="in">
+<h2>Funcionar a diario, gratis</h2>
+<p>Primero se rellena el histórico de golpe (desde 2024) y luego una tarea diaria añade el día nuevo. Todo cabe en herramientas gratuitas.</p>
+<div class="steps" id="steps"></div>
+<p class="small mute" style="margin-top:16px">Coste orientativo: 50 estaciones × 7 modelos son unos cientos de consultas al día, muy por debajo del límite gratuito de Open-Meteo (10.000 al día). La clave de AEMET la tienes que solicitar tú en su web; yo no puedo crear cuentas.</p>
+</div>
+</section>
+
+<footer class="band small mute">
+<div class="in">
+<p>Fuentes: <a href="https://open-meteo.com/en/docs/previous-runs-api">Open-Meteo Previous Runs API</a> y <a href="https://open-meteo.com/en/docs/historical-weather-api">ERA5 vía Open-Meteo</a> para el piloto; <a href="https://charts.ecmwf.int">verificación del ECMWF</a>; <a href="https://www.emc.ncep.noaa.gov/users/verification/headlines/global/mrw/base.php">verificación global de NCEP</a>; <a href="https://arxiv.org/abs/2308.15560">WeatherBench 2</a>; <a href="https://opendata.aemet.es/">AEMET OpenData</a>. Datos del piloto calculados el 18 dic 2026: punto de malla más cercano, día en hora UTC, mismos días para todos los modelos en cada plazo.</p>
+</div>
+</footer>
+
+<script>
+{
+const D={"cities":{"Madrid":{"1":{"ecmwf_ifs025":{"n":327,"mae":0.78,"bias":-0.28,"w2":96.0,"rain":90.8,"pod":85.3,"far":22.9},"ecmwf_aifs025_single":{"n":327,"mae":0.86,"bias":-0.5,"w2":91.7,"rain":93.9,"pod":93.3,"far":17.6},"gfs_global":{"n":327,"mae":1.0,"bias":-0.1,"w2":88.7,"rain":91.7,"pod":74.7,"far":12.5},"icon_global":{"n":327,"mae":0.85,"bias":-0.44,"w2":93.6,"rain":91.7,"pod":78.7,"far":15.7},"ukmo_global_deterministic_10km":{"n":327,"mae":1.05,"bias":-0.45,"w2":87.8,"rain":89.0,"pod":74.7,"far":23.3},"gem_global":{"n":327,"mae":1.06,"bias":-0.46,"w2":87.5,"rain":89.6,"pod":77.3,"far":22.7}},"3":{"ecmwf_ifs025":{"n":321,"mae":1.04,"bias":-0.07,"w2":86.9,"rain":92.2,"pod":81.3,"far":15.3},"ecmwf_aifs025_single":{"n":321,"mae":1.05,"bias":-0.58,"w2":85.7,"rain":92.5,"pod":92.0,"far":20.7},"gfs_global":{"n":321,"mae":1.24,"bias":0.03,"w2":81.9,"rain":88.8,"pod":72.0,"far":21.7},"icon_global":{"n":321,"mae":1.12,"bias":-0.33,"w2":85.4,"rain":90.0,"pod":77.3,"far":20.5},"ukmo_global_deterministic_10km":{"n":321,"mae":1.43,"bias":-0.54,"w2":74.5,"rain":88.8,"pod":81.3,"far":26.5},"gem_global":{"n":321,"mae":1.31,"bias":-0.55,"w2":79.8,"rain":87.9,"pod":73.3,"far":25.7}},"5":{"ecmwf_ifs025":{"n":315,"mae":1.47,"bias":0.01,"w2":72.4,"rain":85.4,"pod":72.9,"far":34.6},"ecmwf_aifs025_single":{"n":315,"mae":1.35,"bias":-0.59,"w2":78.1,"rain":86.7,"pod":78.6,"far":32.9},"gfs_global":{"n":315,"mae":1.72,"bias":0.13,"w2":68.3,"rain":83.8,"pod":54.3,"far":33.3},"icon_global":{"n":315,"mae":1.43,"bias":-0.32,"w2":73.7,"rain":83.5,"pod":67.1,"far":38.2},"ukmo_global_deterministic_10km":{"n":315,"mae":1.66,"bias":-0.44,"w2":68.9,"rain":85.1,"pod":74.3,"far":35.8},"gem_global":{"n":315,"mae":1.64,"bias":-0.72,"w2":72.1,"rain":84.8,"pod":75.7,"far":36.9}},"7":{"ecmwf_ifs025":{"n":361,"mae":2.18,"bias":-0.77,"w2":57.6,"rain":79.2,"pod":66.2,"far":47.5},"ecmwf_aifs025_single":{"n":361,"mae":1.76,"bias":-0.46,"w2":66.8,"rain":83.7,"pod":77.5,"far":39.8},"gfs_global":{"n":361,"mae":2.13,"bias":0.33,"w2":58.2,"rain":80.6,"pod":41.2,"far":41.1},"gem_global":{"n":361,"mae":2.24,"bias":-0.55,"w2":54.6,"rain":80.3,"pod":66.2,"far":45.4}}},"Barcelona":{"1":{"ecmwf_ifs025":{"n":327,"mae":0.72,"bias":-0.22,"w2":97.2,"rain":90.8,"pod":72.9,"far":10.1},"ecmwf_aifs025_single":{"n":327,"mae":0.98,"bias":-0.93,"w2":93.0,"rain":90.8,"pod":82.4,"far":17.6},"gfs_global":{"n":327,"mae":1.19,"bias":-0.85,"w2":82.6,"rain":88.7,"pod":68.2,"far":14.7},"icon_global":{"n":327,"mae":0.97,"bias":0.6,"w2":89.0,"rain":87.8,"pod":63.5,"far":14.3},"ukmo_global_deterministic_10km":{"n":327,"mae":0.8,"bias":-0.01,"w2":95.4,"rain":88.7,"pod":68.2,"far":14.7},"gem_global":{"n":327,"mae":0.86,"bias":-0.23,"w2":92.0,"rain":86.2,"pod":57.6,"far":15.5}},"3":{"ecmwf_ifs025":{"n":321,"mae":0.91,"bias":-0.23,"w2":93.1,"rain":87.9,"pod":70.6,"far":18.9},"ecmwf_aifs025_single":{"n":321,"mae":1.11,"bias":-1.0,"w2":87.5,"rain":88.8,"pod":80.0,"far":21.8},"gfs_global":{"n":321,"mae":1.28,"bias":-0.88,"w2":78.5,"rain":84.1,"pod":56.5,"far":22.6},"icon_global":{"n":321,"mae":1.08,"bias":0.55,"w2":85.7,"rain":85.0,"pod":58.8,"far":20.6},"ukmo_global_deterministic_10km":{"n":321,"mae":0.99,"bias":-0.03,"w2":88.5,"rain":87.5,"pod":68.2,"far":18.3},"gem_global":{"n":321,"mae":1.01,"bias":-0.36,"w2":88.5,"rain":82.6,"pod":55.3,"far":27.7}},"5":{"ecmwf_ifs025":{"n":315,"mae":1.12,"bias":-0.17,"w2":87.3,"rain":82.9,"pod":58.0,"far":29.9},"ecmwf_aifs025_single":{"n":315,"mae":1.25,"bias":-1.06,"w2":83.5,"rain":84.4,"pod":74.1,"far":31.8},"gfs_global":{"n":315,"mae":1.48,"bias":-0.98,"w2":73.3,"rain":80.0,"pod":44.4,"far":33.3},"icon_global":{"n":315,"mae":1.36,"bias":0.7,"w2":78.4,"rain":79.7,"pod":48.1,"far":36.1},"ukmo_global_deterministic_10km":{"n":315,"mae":1.24,"bias":-0.01,"w2":81.0,"rain":81.3,"pod":49.4,"far":31.0},"gem_global":{"n":315,"mae":1.15,"bias":-0.49,"w2":86.0,"rain":81.6,"pod":53.1,"far":31.7}},"7":{"ecmwf_ifs025":{"n":361,"mae":1.53,"bias":-0.44,"w2":69.0,"rain":75.3,"pod":51.1,"far":47.3},"ecmwf_aifs025_single":{"n":361,"mae":1.47,"bias":-1.05,"w2":72.9,"rain":77.8,"pod":64.9,"far":43.5},"gfs_global":{"n":361,"mae":1.77,"bias":-0.87,"w2":65.1,"rain":78.1,"pod":45.7,"far":39.4},"gem_global":{"n":361,"mae":1.52,"bias":-0.28,"w2":74.2,"rain":74.8,"pod":47.9,"far":48.3}}},"Sevilla":{"1":{"ecmwf_ifs025":{"n":327,"mae":1.25,"bias":0.77,"w2":80.1,"rain":93.3,"pod":86.2,"far":18.8},"ecmwf_aifs025_single":{"n":327,"mae":1.06,"bias":-0.43,"w2":90.2,"rain":94.5,"pod":96.9,"far":20.3},"gfs_global":{"n":327,"mae":1.84,"bias":0.91,"w2":64.8,"rain":92.4,"pod":80.0,"far":18.8},"icon_global":{"n":327,"mae":0.97,"bias":0.13,"w2":91.1,"rain":93.9,"pod":83.1,"far":14.3},"ukmo_global_deterministic_10km":{"n":327,"mae":1.44,"bias":0.66,"w2":75.2,"rain":93.9,"pod":83.1,"far":14.3},"gem_global":{"n":327,"mae":1.14,"bias":0.23,"w2":87.2,"rain":92.4,"pod":86.2,"far":22.2}},"3":{"ecmwf_ifs025":{"n":321,"mae":1.48,"bias":0.89,"w2":71.7,"rain":93.8,"pod":85.9,"far":16.7},"ecmwf_aifs025_single":{"n":321,"mae":1.25,"bias":-0.44,"w2":81.3,"rain":92.2,"pod":95.3,"far":26.5},"gfs_global":{"n":321,"mae":2.26,"bias":1.22,"w2":56.4,"rain":91.3,"pod":78.1,"far":21.9},"icon_global":{"n":321,"mae":1.17,"bias":0.3,"w2":84.7,"rain":93.1,"pod":78.1,"far":13.8},"ukmo_global_deterministic_10km":{"n":321,"mae":1.73,"bias":0.53,"w2":66.4,"rain":91.9,"pod":85.9,"far":23.6},"gem_global":{"n":321,"mae":1.31,"bias":0.02,"w2":82.2,"rain":91.9,"pod":85.9,"far":23.6}},"5":{"ecmwf_ifs025":{"n":315,"mae":1.75,"bias":0.99,"w2":66.7,"rain":88.3,"pod":74.2,"far":31.3},"ecmwf_aifs025_single":{"n":315,"mae":1.51,"bias":-0.3,"w2":73.0,"rain":89.8,"pod":90.3,"far":31.7},"gfs_global":{"n":315,"mae":2.59,"bias":1.38,"w2":55.2,"rain":86.7,"pod":61.3,"far":32.1},"icon_global":{"n":315,"mae":1.6,"bias":0.28,"w2":71.4,"rain":85.1,"pod":64.5,"far":38.5},"ukmo_global_deterministic_10km":{"n":315,"mae":2.08,"bias":0.74,"w2":58.7,"rain":88.3,"pod":71.0,"far":30.2},"gem_global":{"n":315,"mae":1.62,"bias":0.07,"w2":68.6,"rain":87.3,"pod":67.7,"far":32.3}},"7":{"ecmwf_ifs025":{"n":361,"mae":2.41,"bias":-0.03,"w2":51.0,"rain":82.5,"pod":68.2,"far":48.3},"ecmwf_aifs025_single":{"n":361,"mae":1.83,"bias":-0.03,"w2":63.7,"rain":86.1,"pod":81.8,"far":41.3},"gfs_global":{"n":361,"mae":2.92,"bias":1.49,"w2":48.8,"rain":82.5,"pod":43.9,"far":47.3},"gem_global":{"n":361,"mae":2.12,"bias":-0.02,"w2":58.7,"rain":83.7,"pod":63.6,"far":45.5}}},"Bilbao":{"1":{"ecmwf_ifs025":{"n":327,"mae":1.27,"bias":0.66,"w2":82.0,"rain":89.9,"pod":84.5,"far":8.4},"ecmwf_aifs025_single":{"n":327,"mae":0.73,"bias":-0.53,"w2":96.9,"rain":93.0,"pod":95.1,"far":10.6},"gfs_global":{"n":327,"mae":1.82,"bias":1.28,"w2":69.1,"rain":83.5,"pod":73.9,"far":13.9},"icon_global":{"n":327,"mae":1.53,"bias":0.46,"w2":76.8,"rain":85.9,"pod":71.1,"far":4.7},"ukmo_global_deterministic_10km":{"n":327,"mae":1.34,"bias":0.63,"w2":81.0,"rain":84.7,"pod":75.4,"far":12.3},"gem_global":{"n":327,"mae":1.42,"bias":0.6,"w2":77.1,"rain":84.4,"pod":76.1,"far":13.6}},"3":{"ecmwf_ifs025":{"n":321,"mae":1.41,"bias":0.75,"w2":77.6,"rain":84.1,"pod":76.6,"far":14.3},"ecmwf_aifs025_single":{"n":321,"mae":0.88,"bias":-0.6,"w2":94.4,"rain":87.2,"pod":90.1,"far":17.5},"gfs_global":{"n":321,"mae":1.97,"bias":1.26,"w2":64.5,"rain":79.4,"pod":68.8,"far":18.5},"icon_global":{"n":321,"mae":1.69,"bias":0.65,"w2":71.0,"rain":77.9,"pod":58.2,"far":12.8},"ukmo_global_deterministic_10km":{"n":321,"mae":1.4,"bias":0.42,"w2":77.9,"rain":81.3,"pod":74.5,"far":18.6},"gem_global":{"n":321,"mae":1.65,"bias":0.57,"w2":68.2,"rain":79.1,"pod":70.2,"far":20.2}},"5":{"ecmwf_ifs025":{"n":315,"mae":1.8,"bias":0.68,"w2":65.4,"rain":81.3,"pod":77.3,"far":22.1},"ecmwf_aifs025_single":{"n":315,"mae":1.18,"bias":-0.68,"w2":83.8,"rain":85.1,"pod":88.6,"far":21.5},"gfs_global":{"n":315,"mae":2.32,"bias":1.05,"w2":58.1,"rain":78.4,"pod":60.6,"far":16.7},"icon_global":{"n":315,"mae":2.2,"bias":0.85,"w2":59.0,"rain":75.2,"pod":58.3,"far":23.0},"ukmo_global_deterministic_10km":{"n":315,"mae":1.85,"bias":0.53,"w2":68.3,"rain":74.3,"pod":68.2,"far":30.2},"gem_global":{"n":315,"mae":1.86,"bias":0.4,"w2":62.5,"rain":71.4,"pod":62.9,"far":33.1}},"7":{"ecmwf_ifs025":{"n":361,"mae":2.36,"bias":0.19,"w2":56.8,"rain":67.3,"pod":68.6,"far":39.2},"ecmwf_aifs025_single":{"n":361,"mae":1.67,"bias":-0.71,"w2":69.3,"rain":74.8,"pod":79.5,"far":32.2},"gfs_global":{"n":361,"mae":3.16,"bias":1.36,"w2":43.8,"rain":69.0,"pod":50.6,"far":30.7},"gem_global":{"n":361,"mae":2.52,"bias":0.7,"w2":53.5,"rain":68.1,"pod":66.7,"far":37.7}}},"Valencia":{"1":{"ecmwf_ifs025":{"n":327,"mae":1.04,"bias":-0.03,"w2":89.9,"rain":93.0,"pod":75.8,"far":14.5},"ecmwf_aifs025_single":{"n":327,"mae":0.79,"bias":-0.59,"w2":96.9,"rain":95.7,"pod":93.5,"far":14.7},"gfs_global":{"n":327,"mae":1.45,"bias":-1.14,"w2":72.5,"rain":90.5,"pod":69.4,"far":21.8},"icon_global":{"n":327,"mae":0.8,"bias":-0.36,"w2":96.6,"rain":93.0,"pod":72.6,"far":11.8},"ukmo_global_deterministic_10km":{"n":327,"mae":0.87,"bias":-0.59,"w2":92.0,"rain":91.7,"pod":67.7,"far":14.3},"gem_global":{"n":327,"mae":1.33,"bias":-1.08,"w2":78.9,"rain":91.7,"pod":72.6,"far":18.2}},"3":{"ecmwf_ifs025":{"n":321,"mae":1.19,"bias":-0.0,"w2":84.1,"rain":90.7,"pod":75.8,"far":24.2},"ecmwf_aifs025_single":{"n":321,"mae":0.91,"bias":-0.69,"w2":92.2,"rain":91.9,"pod":83.9,"far":23.5},"gfs_global":{"n":321,"mae":1.56,"bias":-1.18,"w2":68.2,"rain":88.2,"pod":56.5,"far":23.9},"icon_global":{"n":321,"mae":0.9,"bias":-0.33,"w2":93.1,"rain":87.9,"pod":54.8,"far":24.4},"ukmo_global_deterministic_10km":{"n":321,"mae":1.14,"bias":-0.77,"w2":86.0,"rain":89.4,"pod":62.9,"far":22.0},"gem_global":{"n":321,"mae":1.55,"bias":-1.19,"w2":68.2,"rain":89.1,"pod":62.9,"far":23.5}},"5":{"ecmwf_ifs025":{"n":315,"mae":1.41,"bias":0.05,"w2":77.8,"rain":85.4,"pod":61.7,"far":38.3},"ecmwf_aifs025_single":{"n":315,"mae":1.19,"bias":-0.83,"w2":83.2,"rain":89.2,"pod":73.3,"far":29.0},"gfs_global":{"n":315,"mae":2.0,"bias":-1.41,"w2":53.7,"rain":86.0,"pod":48.3,"far":31.0},"icon_global":{"n":315,"mae":1.27,"bias":-0.35,"w2":85.1,"rain":87.6,"pod":50.0,"far":23.1},"ukmo_global_deterministic_10km":{"n":315,"mae":1.38,"bias":-0.73,"w2":76.5,"rain":84.1,"pod":45.0,"far":38.6},"gem_global":{"n":315,"mae":1.77,"bias":-1.36,"w2":66.3,"rain":84.4,"pod":58.3,"far":40.7}},"7":{"ecmwf_ifs025":{"n":361,"mae":1.94,"bias":-0.34,"w2":59.0,"rain":78.7,"pod":49.3,"far":53.9},"ecmwf_aifs025_single":{"n":361,"mae":1.59,"bias":-0.75,"w2":68.1,"rain":85.6,"pod":67.6,"far":37.7},"gfs_global":{"n":361,"mae":2.23,"bias":-1.3,"w2":54.3,"rain":82.0,"pod":40.8,"far":44.2},"gem_global":{"n":361,"mae":2.17,"bias":-1.43,"w2":56.5,"rain":80.3,"pod":45.1,"far":50.0}}},"A Coru\u00f1a":{"1":{"ecmwf_ifs025":{"n":327,"mae":0.87,"bias":-0.26,"w2":95.1,"rain":93.6,"pod":97.1,"far":11.4},"ecmwf_aifs025_single":{"n":327,"mae":1.05,"bias":-0.99,"w2":90.8,"rain":89.6,"pod":100.0,"far":20.0},"gfs_global":{"n":327,"mae":1.02,"bias":-0.39,"w2":89.6,"rain":90.2,"pod":83.8,"far":8.1},"icon_global":{"n":327,"mae":1.11,"bias":-0.82,"w2":89.0,"rain":89.6,"pod":77.9,"far":3.6},"ukmo_global_deterministic_10km":{"n":327,"mae":0.94,"bias":-0.45,"w2":92.0,"rain":90.5,"pod":86.0,"far":9.3},"gem_global":{"n":327,"mae":1.53,"bias":-1.39,"w2":74.0,"rain":91.1,"pod":86.8,"far":8.5}},"3":{"ecmwf_ifs025":{"n":321,"mae":1.0,"bias":-0.24,"w2":90.7,"rain":88.8,"pod":92.5,"far":17.3},"ecmwf_aifs025_single":{"n":321,"mae":1.22,"bias":-1.08,"w2":84.4,"rain":87.2,"pod":97.8,"far":22.5},"gfs_global":{"n":321,"mae":1.27,"bias":-0.35,"w2":81.6,"rain":87.5,"pod":82.1,"far":12.7},"icon_global":{"n":321,"mae":1.29,"bias":-0.68,"w2":83.5,"rain":83.2,"pod":68.7,"far":11.5},"ukmo_global_deterministic_10km":{"n":321,"mae":1.2,"bias":-0.71,"w2":84.1,"rain":88.5,"pod":86.6,"far":14.1},"gem_global":{"n":321,"mae":1.7,"bias":-1.49,"w2":68.5,"rain":86.9,"pod":83.6,"far":15.2}},"5":{"ecmwf_ifs025":{"n":315,"mae":1.52,"bias":-0.3,"w2":76.8,"rain":86.3,"pod":92.9,"far":22.4},"ecmwf_aifs025_single":{"n":315,"mae":1.47,"bias":-1.06,"w2":78.4,"rain":83.2,"pod":94.5,"far":27.7},"gfs_global":{"n":315,"mae":1.72,"bias":-0.32,"w2":67.9,"rain":81.9,"pod":69.3,"far":17.0},"icon_global":{"n":315,"mae":1.62,"bias":-0.53,"w2":70.8,"rain":80.3,"pod":66.9,"far":19.0},"ukmo_global_deterministic_10km":{"n":315,"mae":1.49,"bias":-0.77,"w2":76.8,"rain":83.8,"pod":81.1,"far":20.8},"gem_global":{"n":315,"mae":1.86,"bias":-1.52,"w2":66.7,"rain":80.6,"pod":72.4,"far":22.0}},"7":{"ecmwf_ifs025":{"n":361,"mae":2.2,"bias":-0.66,"w2":58.4,"rain":73.4,"pod":80.4,"far":36.0},"ecmwf_aifs025_single":{"n":361,"mae":1.77,"bias":-0.97,"w2":69.5,"rain":76.5,"pod":89.9,"far":34.5},"gfs_global":{"n":361,"mae":2.13,"bias":-0.21,"w2":61.8,"rain":72.6,"pod":55.4,"far":28.7},"gem_global":{"n":361,"mae":2.2,"bias":-1.5,"w2":56.5,"rain":75.9,"pod":68.2,"far":28.4}}},"Zaragoza":{"1":{"ecmwf_ifs025":{"n":327,"mae":1.11,"bias":-0.97,"w2":87.8,"rain":91.4,"pod":83.6,"far":26.1},"ecmwf_aifs025_single":{"n":327,"mae":2.13,"bias":-2.12,"w2":52.0,"rain":90.5,"pod":91.8,"far":31.7},"gfs_global":{"n":327,"mae":1.34,"bias":-1.02,"w2":81.3,"rain":89.6,"pod":65.6,"far":24.5},"icon_global":{"n":327,"mae":1.95,"bias":-1.91,"w2":57.2,"rain":92.7,"pod":82.0,"far":20.6},"ukmo_global_deterministic_10km":{"n":327,"mae":1.26,"bias":-1.07,"w2":81.3,"rain":91.4,"pod":83.6,"far":26.1},"gem_global":{"n":327,"mae":1.57,"bias":-1.17,"w2":72.5,"rain":88.7,"pod":78.7,"far":33.3}},"3":{"ecmwf_ifs025":{"n":321,"mae":1.33,"bias":-0.97,"w2":77.9,"rain":88.2,"pod":73.8,"far":32.8},"ecmwf_aifs025_single":{"n":321,"mae":2.33,"bias":-2.31,"w2":44.2,"rain":87.5,"pod":88.5,"far":37.9},"gfs_global":{"n":321,"mae":1.45,"bias":-0.95,"w2":76.6,"rain":85.4,"pod":59.0,"far":37.9},"icon_global":{"n":321,"mae":2.0,"bias":-1.81,"w2":56.7,"rain":86.3,"pod":67.2,"far":36.9},"ukmo_global_deterministic_10km":{"n":321,"mae":1.5,"bias":-1.12,"w2":72.9,"rain":83.2,"pod":65.6,"far":45.2},"gem_global":{"n":321,"mae":1.97,"bias":-1.38,"w2":61.7,"rain":81.6,"pod":60.7,"far":48.6}},"5":{"ecmwf_ifs025":{"n":315,"mae":1.58,"bias":-0.92,"w2":69.2,"rain":83.2,"pod":64.9,"far":47.1},"ecmwf_aifs025_single":{"n":315,"mae":2.57,"bias":-2.51,"w2":42.2,"rain":85.7,"pod":84.2,"far":42.9},"gfs_global":{"n":315,"mae":1.92,"bias":-1.15,"w2":62.9,"rain":83.2,"pod":49.1,"far":46.2},"icon_global":{"n":315,"mae":2.29,"bias":-1.85,"w2":55.6,"rain":83.2,"pod":52.6,"far":46.4},"ukmo_global_deterministic_10km":{"n":315,"mae":1.83,"bias":-0.99,"w2":66.3,"rain":83.2,"pod":59.6,"far":46.9},"gem_global":{"n":315,"mae":2.2,"bias":-1.72,"w2":52.7,"rain":79.7,"pod":54.4,"far":55.1}},"7":{"ecmwf_ifs025":{"n":361,"mae":2.7,"bias":-1.78,"w2":44.6,"rain":77.3,"pod":61.5,"far":58.8},"ecmwf_aifs025_single":{"n":361,"mae":2.84,"bias":-2.33,"w2":38.0,"rain":78.9,"pod":64.6,"far":55.8},"gfs_global":{"n":361,"mae":2.74,"bias":-1.12,"w2":48.8,"rain":77.6,"pod":26.2,"far":66.0},"gem_global":{"n":361,"mae":2.82,"bias":-1.65,"w2":43.8,"rain":80.3,"pod":56.9,"far":53.8}}},"Valladolid":{"1":{"ecmwf_ifs025":{"n":327,"mae":0.65,"bias":0.07,"w2":97.2,"rain":92.4,"pod":83.1,"far":11.9},"ecmwf_aifs025_single":{"n":327,"mae":1.01,"bias":-0.78,"w2":87.5,"rain":94.2,"pod":92.1,"far":12.8},"gfs_global":{"n":327,"mae":1.13,"bias":0.49,"w2":87.5,"rain":90.2,"pod":75.3,"far":13.0},"icon_global":{"n":327,"mae":0.78,"bias":-0.23,"w2":94.8,"rain":91.1,"pod":73.0,"far":7.1},"ukmo_global_deterministic_10km":{"n":327,"mae":0.76,"bias":0.06,"w2":95.1,"rain":92.4,"pod":85.4,"far":13.6},"gem_global":{"n":327,"mae":1.08,"bias":-0.44,"w2":89.0,"rain":89.0,"pod":78.7,"far":19.5}},"3":{"ecmwf_ifs025":{"n":321,"mae":0.94,"bias":0.27,"w2":90.7,"rain":88.5,"pod":76.4,"far":19.0},"ecmwf_aifs025_single":{"n":321,"mae":1.25,"bias":-0.98,"w2":82.2,"rain":91.0,"pod":88.8,"far":19.4},"gfs_global":{"n":321,"mae":1.47,"bias":0.65,"w2":74.1,"rain":88.2,"pod":70.8,"far":16.0},"icon_global":{"n":321,"mae":1.06,"bias":-0.1,"w2":88.2,"rain":87.9,"pod":67.4,"far":14.3},"ukmo_global_deterministic_10km":{"n":321,"mae":1.13,"bias":-0.05,"w2":85.4,"rain":91.9,"pod":83.1,"far":12.9},"gem_global":{"n":321,"mae":1.36,"bias":-0.58,"w2":80.4,"rain":87.9,"pod":74.2,"far":19.5}},"5":{"ecmwf_ifs025":{"n":315,"mae":1.42,"bias":0.38,"w2":75.9,"rain":87.9,"pod":82.1,"far":25.0},"ecmwf_aifs025_single":{"n":315,"mae":1.52,"bias":-1.03,"w2":74.0,"rain":86.3,"pod":81.0,"far":28.4},"gfs_global":{"n":315,"mae":1.81,"bias":0.59,"w2":66.3,"rain":84.1,"pod":61.9,"far":25.7},"icon_global":{"n":315,"mae":1.49,"bias":-0.2,"w2":74.3,"rain":83.2,"pod":61.9,"far":28.8},"ukmo_global_deterministic_10km":{"n":315,"mae":1.47,"bias":0.06,"w2":74.0,"rain":84.8,"pod":64.3,"far":25.0},"gem_global":{"n":315,"mae":1.65,"bias":-0.7,"w2":72.4,"rain":84.1,"pod":69.0,"far":29.3}},"7":{"ecmwf_ifs025":{"n":361,"mae":2.12,"bias":-0.42,"w2":60.7,"rain":82.0,"pod":71.9,"far":35.5},"ecmwf_aifs025_single":{"n":361,"mae":2.05,"bias":-0.93,"w2":60.7,"rain":82.0,"pod":75.0,"far":36.3},"gfs_global":{"n":361,"mae":2.47,"bias":0.72,"w2":57.1,"rain":75.1,"pod":36.5,"far":45.3},"gem_global":{"n":361,"mae":2.24,"bias":-0.47,"w2":54.8,"rain":77.8,"pod":58.3,"far":41.7}}},"Granada":{"1":{"ecmwf_ifs025":{"n":327,"mae":1.51,"bias":-1.42,"w2":73.7,"rain":88.1,"pod":69.2,"far":8.9},"ecmwf_aifs025_single":{"n":327,"mae":1.34,"bias":-1.28,"w2":81.3,"rain":90.8,"pod":79.8,"far":9.8},"gfs_global":{"n":327,"mae":1.38,"bias":-1.03,"w2":77.7,"rain":85.3,"pod":55.8,"far":3.3},"icon_global":{"n":327,"mae":1.38,"bias":-1.13,"w2":78.6,"rain":85.0,"pod":53.8,"far":1.8},"ukmo_global_deterministic_10km":{"n":327,"mae":1.82,"bias":-1.72,"w2":61.5,"rain":87.5,"pod":67.3,"far":9.1},"gem_global":{"n":327,"mae":1.88,"bias":-1.66,"w2":57.5,"rain":83.8,"pod":63.5,"far":18.5}},"3":{"ecmwf_ifs025":{"n":321,"mae":1.48,"bias":-1.35,"w2":72.6,"rain":85.7,"pod":68.9,"far":16.5},"ecmwf_aifs025_single":{"n":321,"mae":1.48,"bias":-1.37,"w2":75.1,"rain":90.7,"pod":79.6,"far":9.9},"gfs_global":{"n":321,"mae":1.51,"bias":-0.85,"w2":73.8,"rain":82.9,"pod":54.4,"far":12.5},"icon_global":{"n":321,"mae":1.49,"bias":-1.08,"w2":72.9,"rain":81.6,"pod":47.6,"far":9.3},"ukmo_global_deterministic_10km":{"n":321,"mae":1.9,"bias":-1.71,"w2":56.1,"rain":87.2,"pod":68.0,"far":10.3},"gem_global":{"n":321,"mae":1.98,"bias":-1.63,"w2":54.8,"rain":81.0,"pod":58.3,"far":23.1}},"5":{"ecmwf_ifs025":{"n":315,"mae":1.76,"bias":-1.26,"w2":65.7,"rain":82.5,"pod":61.4,"far":20.5},"ecmwf_aifs025_single":{"n":315,"mae":1.74,"bias":-1.43,"w2":63.5,"rain":84.4,"pod":70.3,"far":21.1},"gfs_global":{"n":315,"mae":1.89,"bias":-0.82,"w2":60.0,"rain":77.8,"pod":44.6,"far":23.7},"icon_global":{"n":315,"mae":1.8,"bias":-1.02,"w2":65.1,"rain":79.4,"pod":46.5,"far":19.0},"ukmo_global_deterministic_10km":{"n":315,"mae":2.03,"bias":-1.58,"w2":56.5,"rain":82.2,"pod":61.4,"far":21.5},"gem_global":{"n":315,"mae":1.95,"bias":-1.51,"w2":53.7,"rain":82.9,"pod":61.4,"far":19.5}},"7":{"ecmwf_ifs025":{"n":361,"mae":2.41,"bias":-1.72,"w2":49.6,"rain":76.7,"pod":60.9,"far":38.0},"ecmwf_aifs025_single":{"n":361,"mae":2.02,"bias":-1.33,"w2":56.5,"rain":83.1,"pod":67.3,"far":25.3},"gfs_global":{"n":361,"mae":2.15,"bias":-0.7,"w2":57.9,"rain":74.5,"pod":31.8,"far":32.7},"gem_global":{"n":361,"mae":2.28,"bias":-1.42,"w2":51.2,"rain":74.0,"pod":52.7,"far":42.0}}},"Murcia":{"1":{"ecmwf_ifs025":{"n":327,"mae":1.05,"bias":-0.6,"w2":92.0,"rain":92.7,"pod":73.3,"far":15.4},"ecmwf_aifs025_single":{"n":327,"mae":1.64,"bias":-1.62,"w2":71.6,"rain":93.3,"pod":83.3,"far":19.4},"gfs_global":{"n":327,"mae":1.05,"bias":-0.4,"w2":88.4,"rain":90.8,"pod":58.3,"far":12.5},"icon_global":{"n":327,"mae":1.03,"bias":-0.83,"w2":88.1,"rain":88.7,"pod":48.3,"far":17.1},"ukmo_global_deterministic_10km":{"n":327,"mae":1.39,"bias":-1.27,"w2":75.8,"rain":90.2,"pod":63.3,"far":20.8},"gem_global":{"n":327,"mae":1.16,"bias":-0.41,"w2":84.7,"rain":91.4,"pod":65.0,"far":15.2}},"3":{"ecmwf_ifs025":{"n":321,"mae":1.14,"bias":-0.5,"w2":86.3,"rain":89.7,"pod":65.0,"far":23.5},"ecmwf_aifs025_single":{"n":321,"mae":1.75,"bias":-1.69,"w2":66.7,"rain":93.5,"pod":80.0,"far":15.8},"gfs_global":{"n":321,"mae":1.28,"bias":-0.43,"w2":82.9,"rain":86.9,"pod":45.0,"far":25.0},"icon_global":{"n":321,"mae":1.13,"bias":-0.78,"w2":85.4,"rain":87.2,"pod":38.3,"far":14.8},"ukmo_global_deterministic_10km":{"n":321,"mae":1.59,"bias":-1.3,"w2":69.2,"rain":84.7,"pod":46.7,"far":37.8},"gem_global":{"n":321,"mae":1.35,"bias":-0.6,"w2":77.6,"rain":87.9,"pod":55.0,"far":26.7}},"5":{"ecmwf_ifs025":{"n":315,"mae":1.46,"bias":-0.5,"w2":75.2,"rain":85.4,"pod":48.2,"far":38.6},"ecmwf_aifs025_single":{"n":315,"mae":1.87,"bias":-1.75,"w2":61.6,"rain":90.2,"pod":75.0,"far":28.8},"gfs_global":{"n":315,"mae":1.63,"bias":-0.48,"w2":74.0,"rain":84.4,"pod":33.9,"far":38.7},"icon_global":{"n":315,"mae":1.52,"bias":-0.74,"w2":73.7,"rain":83.2,"pod":33.9,"far":45.7},"ukmo_global_deterministic_10km":{"n":315,"mae":1.82,"bias":-1.22,"w2":62.5,"rain":85.1,"pod":44.6,"far":39.0},"gem_global":{"n":315,"mae":1.62,"bias":-0.64,"w2":70.2,"rain":85.7,"pod":48.2,"far":37.2}},"7":{"ecmwf_ifs025":{"n":361,"mae":2.19,"bias":-1.2,"w2":53.2,"rain":82.5,"pod":42.6,"far":45.3},"ecmwf_aifs025_single":{"n":361,"mae":2.09,"bias":-1.57,"w2":54.3,"rain":86.1,"pod":64.7,"far":37.1},"gfs_global":{"n":361,"mae":1.99,"bias":-0.57,"w2":60.9,"rain":82.3,"pod":26.5,"far":43.8},"gem_global":{"n":361,"mae":1.98,"bias":-0.74,"w2":60.7,"rain":82.8,"pod":45.6,"far":44.6}}}},"lead":{"1":{"ecmwf_ifs025":{"n":3270,"mae":1.02,"bias":-0.23,"w2":89.1,"rain":91.6,"pod":82.1,"far":14.0},"ecmwf_aifs025_single":{"n":3270,"mae":1.16,"bias":-0.98,"w2":85.2,"rain":92.6,"pod":91.4,"far":17.0},"gfs_global":{"n":3270,"mae":1.32,"bias":-0.23,"w2":80.2,"rain":89.3,"pod":71.4,"far":13.6},"icon_global":{"n":3270,"mae":1.14,"bias":-0.45,"w2":85.5,"rain":89.9,"pod":70.4,"far":10.0},"ukmo_global_deterministic_10km":{"n":3270,"mae":1.17,"bias":-0.42,"w2":83.7,"rain":90.0,"pod":76.1,"far":14.9},"gem_global":{"n":3270,"mae":1.3,"bias":-0.6,"w2":80.0,"rain":88.8,"pod":74.7,"far":17.9}},"3":{"ecmwf_ifs025":{"n":3210,"mae":1.19,"bias":-0.15,"w2":83.1,"rain":88.9,"pod":77.6,"far":19.0},"ecmwf_aifs025_single":{"n":3210,"mae":1.32,"bias":-1.07,"w2":79.4,"rain":90.2,"pod":88.2,"far":21.4},"gfs_global":{"n":3210,"mae":1.53,"bias":-0.15,"w2":73.9,"rain":86.3,"pod":65.9,"far":19.9},"icon_global":{"n":3210,"mae":1.29,"bias":-0.36,"w2":80.7,"rain":86.0,"pod":61.7,"far":17.5},"ukmo_global_deterministic_10km":{"n":3210,"mae":1.4,"bias":-0.53,"w2":76.1,"rain":87.4,"pod":73.9,"far":21.3},"gem_global":{"n":3210,"mae":1.52,"bias":-0.72,"w2":73.0,"rain":85.6,"pod":69.0,"far":24.2}},"5":{"ecmwf_ifs025":{"n":3150,"mae":1.53,"bias":-0.1,"w2":73.2,"rain":84.9,"pod":71.8,"far":29.0},"ecmwf_aifs025_single":{"n":3150,"mae":1.57,"bias":-1.12,"w2":72.1,"rain":86.5,"pod":82.0,"far":28.8},"gfs_global":{"n":3150,"mae":1.91,"bias":-0.2,"w2":64.0,"rain":82.6,"pod":54.6,"far":27.3},"icon_global":{"n":3150,"mae":1.66,"bias":-0.32,"w2":70.7,"rain":82.0,"pod":56.1,"far":30.2},"ukmo_global_deterministic_10km":{"n":3150,"mae":1.69,"bias":-0.44,"w2":69.0,"rain":83.2,"pod":64.0,"far":30.2},"gem_global":{"n":3150,"mae":1.73,"bias":-0.82,"w2":67.1,"rain":82.3,"pod":63.4,"far":32.7}},"7":{"ecmwf_ifs025":{"n":3610,"mae":2.2,"bias":-0.72,"w2":56.0,"rain":77.5,"pod":64.2,"far":43.4},"ecmwf_aifs025_single":{"n":3610,"mae":1.91,"bias":-1.01,"w2":62.0,"rain":81.5,"pod":74.8,"far":37.5},"gfs_global":{"n":3610,"mae":2.37,"bias":-0.09,"w2":55.7,"rain":77.4,"pod":41.9,"far":39.5},"gem_global":{"n":3610,"mae":2.21,"bias":-0.74,"w2":56.5,"rain":77.8,"pod":58.6,"far":42.1}}},"monthly":{"ecmwf_ifs025":{"2025-12":1.3,"2026-01":1.48,"2026-02":1.36,"2026-03":1.63,"2026-04":1.67,"2026-05":1.77,"2026-06":1.58,"2026-07":1.75,"2026-08":1.64,"2026-09":1.57,"2026-10":1.62,"2026-11":1.26,"2026-12":1.53},"ecmwf_aifs025_single":{"2025-12":1.53,"2026-01":1.51,"2026-02":1.62,"2026-03":1.53,"2026-04":1.89,"2026-05":1.72,"2026-06":1.35,"2026-07":1.46,"2026-08":1.78,"2026-09":1.65,"2026-10":1.56,"2026-11":1.31,"2026-12":1.96},"gfs_global":{"2025-12":1.41,"2026-01":1.64,"2026-02":1.57,"2026-03":1.8,"2026-04":2.92,"2026-05":2.66,"2026-06":2.54,"2026-07":2.73,"2026-08":2.2,"2026-09":1.94,"2026-10":1.75,"2026-11":1.37,"2026-12":1.77},"icon_global":{"2025-12":1.52,"2026-01":1.49,"2026-02":1.61,"2026-03":1.81,"2026-04":2.44,"2026-05":2.24,"2026-06":1.87,"2026-07":1.9,"2026-08":1.91,"2026-09":1.76,"2026-10":1.36,"2026-11":1.18,"2026-12":1.4},"ukmo_global_deterministic_10km":{"2025-12":1.34,"2026-01":1.62,"2026-02":1.62,"2026-03":1.69,"2026-04":2.36,"2026-05":2.15,"2026-06":2.13,"2026-07":1.9,"2026-08":1.74,"2026-09":1.76,"2026-10":1.59,"2026-11":1.39,"2026-12":1.65},"gem_global":{"2025-12":1.78,"2026-01":1.7,"2026-02":1.62,"2026-03":1.76,"2026-04":1.78,"2026-05":1.82,"2026-06":1.82,"2026-07":1.81,"2026-08":1.74,"2026-09":1.92,"2026-10":1.7,"2026-11":1.44,"2026-12":1.83}},"case":{"city":"Madrid","day":"2026-04-09","obs":25.6,"fc":{"ecmwf_ifs025":{"t":17.1,"p":8.3},"gfs_global":{"t":15.4,"p":0.0},"ecmwf_aifs025_single":{"t":27.1,"p":0.1},"gem_global":{"t":19.4,"p":0.0}},"obs_p":0.0}};
+const M=[
+ {k:"ecmwf_aifs025_single",n:"ECMWF AIFS",c:"--c-aifs"},
+ {k:"ecmwf_ifs025",n:"ECMWF IFS",c:"--c-ifs"},
+ {k:"icon_global",n:"ICON",c:"--c-icon"},
+ {k:"ukmo_global_deterministic_10km",n:"UKMO",c:"--c-ukmo"},
+ {k:"gem_global",n:"GEM",c:"--c-gem"},
+ {k:"gfs_global",n:"GFS",c:"--c-gfs"}];
+const LEADS=[1,3,5,7];
+const NS="http://www.w3.org/2000/svg";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=x=>x.toFixed(1).replace(".",",");
+const col=v=>`var(${v})`;
+
+function lineChart(svg,{xs,xlab,series,ymin,ymax,ystep,yfmt,hl}){
+  const W=svg.clientWidth||600,H=+svg.getAttribute("height"),L=40,R=W<480?78:96,T=12,B=30;
+  const x=i=>L+(W-L-R)*i/(xs.length-1),y=v=>T+(H-T-B)*(1-(v-ymin)/(ymax-ymin));
+  let s="";
+  for(let v=ymin;v<=ymax+1e-9;v+=ystep)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${yfmt(v)}</text>`;
+  xs.forEach((t,i)=>s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${esc(xlab(t,i))}</text>`);
+  const ends=[];
+  series.forEach(se=>{
+    const pts=se.v.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);if(!pts.length)return;
+    const dim=hl&&hl!==se.k,w=hl===se.k?4:2.6;
+    s+=`<polyline fill="none" stroke="${col(se.c)}" stroke-width="${w}" stroke-linejoin="round" opacity="${dim?.18:1}" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+    pts.forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${xs.length>6?2.5:4}" fill="${col(se.c)}" opacity="${dim?.18:1}"/>`);
+    ends.push({y:pts.at(-1)[1],x:pts.at(-1)[0],n:se.n,c:se.c,dim});
+  });
+  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<15)ends[i].y=ends[i-1].y+15;
+  ends.forEach(e=>s+=`<text class="lab" x="${e.x+8}" y="${e.y+5}" style="fill:${col(e.c)}" opacity="${e.dim?.3:1}">${esc(e.n)}</text>`);
+  svg.innerHTML=s;
+}
+
+const decay=document.getElementById("decay"),rain=document.getElementById("rain"),month=document.getElementById("month");
+let hl=null;
+const months=Object.keys(D.monthly.gfs_global);
+const MN=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+function draw(){
+  lineChart(decay,{xs:LEADS,xlab:t=>t+(t===1?" día":" días"),ymin:0.5,ymax:2.5,ystep:0.5,yfmt:v=>fmt(v)+"°",
+    series:M.map(m=>({...m,v:LEADS.map(L=>D.lead[L][m.k]?.mae??null)}))});
+  lineChart(rain,{xs:LEADS,xlab:t=>t+" d",ymin:75,ymax:95,ystep:5,yfmt:v=>v+"%",
+    series:M.map(m=>({...m,v:LEADS.map(L=>D.lead[L][m.k]?.rain??null)}))});
+  lineChart(month,{xs:months,xlab:(t,i)=>{const w=month.clientWidth;return (w<520&&i%2)?"":MN[+t.slice(5)-1]+(t.endsWith("-01")||i===0?" "+t.slice(2,4):"")},
+    ymin:1,ymax:3.5,ystep:0.5,yfmt:v=>fmt(v)+"°",hl,
+    series:M.map(m=>({...m,v:months.map(t=>D.monthly[m.k][t])}))});
+}
+const ro=new ResizeObserver(draw);[decay,rain,month].forEach(e=>ro.observe(e));
+
+document.getElementById("mkeys").innerHTML=M.map(m=>`<button type="button" id="k-${m.k}" data-k="${m.k}" aria-pressed="false" style="--k:${col(m.c)}">${esc(m.n)}</button>`).join("");
+document.getElementById("mkeys").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;hl=hl===b.dataset.k?null:b.dataset.k;
+  document.querySelectorAll("#mkeys button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===hl));draw();});
+
+// cities dot plot (lead 7)
+const cmin=1.25,cmax=3.25,pc=v=>((v-cmin)/(cmax-cmin)*100).toFixed(1)+"%";
+document.getElementById("cax").innerHTML=[1.5,2,2.5,3].map(v=>`<span style="left:${pc(v)}">${fmt(v)}°</span>`).join("");
+document.getElementById("cities").innerHTML=Object.entries(D.cities).map(([c,d])=>`<div class="dot-row"><b>${esc(c)}</b><div class="track">${
+  M.filter(m=>d["7"][m.k]).map(m=>`<i title="${esc(m.n)}: ${fmt(d["7"][m.k].mae)} °C" style="left:${pc(d["7"][m.k].mae)};background:${col(m.c)}"></i>`).join("")}</div></div>`).join("")+
+  `<p class="small" style="margin-top:10px">${M.filter(m=>D.lead[7][m.k]).map(m=>`<span class="tag" style="background:${col(m.c)};color:#fff">${esc(m.n)}</span>`).join("")}</p>`;
+
+// case
+const cs=D.case,cmx=30,order=["ecmwf_aifs025_single","gem_global","ecmwf_ifs025","gfs_global"];
+document.getElementById("case").innerHTML=order.map(k=>{const m=M.find(x=>x.k===k),f=cs.fc[k];
+  return `<div class="case-row"><b style="color:${col(m.c)}">${esc(m.n)}</b><div class="case-bar"><i style="width:${f.t/cmx*100}%;background:${col(m.c)}"></i><em style="left:${f.t/cmx*100}%">${fmt(f.t)}°${f.p>=1?" · "+fmt(f.p)+" mm":""}</em><span class="obsline" style="left:${cs.obs/cmx*100}%"></span></div></div>`}).join("");
+
+// existing tools
+const EX=[
+ ["Verificación del ECMWF","Puntuaciones oficiales de IFS y AIFS, actualizadas a menudo.","Global y por regiones grandes, no por ciudad española, y solo de sus propios modelos."],
+ ["WMO Lead Centre (LC-DNV)","Compara los grandes centros (ECMWF, NCEP, UKMO…) con un método común.","Variables de altura (500 hPa) en grandes zonas; poco amigable para el aficionado."],
+ ["Verificación NCEP/EMC","La famosa gráfica de correlación de anomalías GFS vs ECMWF desde 1984.","Hemisférica, no dice qué tiempo hizo en tu ciudad."],
+ ["WeatherBench 2 (Google)","Banco de pruebas abierto para modelos de IA frente a ERA5.","Investigación, años cerrados, no se actualiza a diario."],
+ ["AEMET","Verifica modelos con sus estaciones para España y Portugal.","Uso interno y artículos técnicos; no hay un panel público."],
+ ["Comparadores comerciales","Webs que puntúan proveedores de pronóstico (apps), sobre todo en EE. UU.","Comparan apps, no modelos, y no cubren España."]];
+document.getElementById("exist").innerHTML=EX.map(e=>`<div class="card"><h3>${esc(e[0])}</h3><p>${esc(e[1])}</p><p class="small"><span class="tag no">Falta</span>${esc(e[2])}</p></div>`).join("");
+
+// availability timeline 2021-01..2027-01
+const T0=2021,T1=2027,tp=y=>((y-T0)/(T1-T0)*100).toFixed(1)+"%";
+const AV=[["GFS",2021.2,"--c-gfs","7 d"],["JMA",2021,"--c-gem","7 d"],["ECMWF IFS",2024.2,"--c-ifs","7 d"],["GEM",2024.2,"--c-gem","7 d"],["ICON",2024.2,"--c-icon","6 d"],["UKMO",2024.7,"--c-ukmo","6 d"],["ECMWF AIFS",2025.2,"--c-aifs","7 d"]];
+document.getElementById("tl").innerHTML=AV.map(a=>`<div class="tl-row"><b>${a[0]}</b><div class="tl-bar"><i style="left:${tp(a[1])};background:${col(a[2])}"></i></div><span class="small">hasta ${a[3]}</span></div>`).join("");
+
+// screens
+const SC=[
+ ["Clasificación","Ranking de modelos por plazo (1–10 días), variable y zona, con el ganador del mes y del año."],
+ ["Mapa de España","Cada estación coloreada con el modelo que más acierta allí. Se ve si ICON gana en el Cantábrico o ECMWF en la meseta."],
+ ["Máquina del tiempo","Eliges un día y un lugar y ves qué dijo cada modelo 1, 3, 5, 7 y 10 días antes frente a lo que pasó."],
+ ["Episodios","Fichas de olas de calor, DANAs y temporales: qué modelo lo vio venir primero y con qué antelación."],
+ ["Consenso de hoy","La previsión actual de cada modelo, ponderada por lo bien que lo ha hecho cada uno en ese sitio."]];
+document.getElementById("screens").innerHTML=SC.map(s=>`<div class="card"><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div>`).join("");
+
+// pipeline
+const ST=[
+ ["Recoger previsiones","Cada día, a las 08:00, un script descarga de Open-Meteo lo que cada modelo predijo para ayer a 1–7 días, y guarda la pasada completa de hoy (hasta 10–15 días) para el futuro."],
+ ["Recoger observaciones","Del mismo script, valores diarios de las estaciones de AEMET (máx., mín., lluvia, racha), con ERA5 como respaldo si falta una estación."],
+ ["Puntuar","Calcula errores, aciertos de lluvia y comparación con persistencia, y lo guarda en una base de datos pequeña (SQLite o archivos CSV)."],
+ ["Publicar","La web se regenera sola con los gráficos: GitHub Actions + GitHub Pages, o esta misma página con su base de datos."]];
+document.getElementById("steps").innerHTML=ST.map(s=>`<div class="step"><h3>${esc(s[0])}</h3><p class="small" style="margin:0">${esc(s[1])}</p></div>`).join("");
+}
+</script>
+</body>
+</html>

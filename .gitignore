@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.tmp
+.claude/
+.media/*.lock
+video/renders/
+video/node_modules/
+video/.hyperframes/

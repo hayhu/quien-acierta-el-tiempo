@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Quién acierta el tiempo?</title>
+<meta name="claude:search" content="App divulgativa que compara qué modelo meteorológico (ECMWF IFS, ECMWF AIFS, GFS, ICON, UKMO, GEM) acierta más en ciudades de España a 1, 3, 5 y 7 días. Tiene una carrera de modelos, un mapa de España con el ganador en cada ciudad, curvas de cómo se desvanece la previsión, una máquina del tiempo para ver qué dijo cada modelo antes de un día concreto, episodios de lluvia y calor y la previsión de hoy. Estilo de informe del tiempo con cielo azul y colores por modelo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#08111f);--ink:light-dark(#0c1a2e,#e8eef7);--mute:light-dark(#4f5d72,#9fb0c6);
+--line:light-dark(#dbe3ee,#22324a);--card:light-dark(#f1f5fb,#101c30);
+--sky1:light-dark(#0b3f97,#0a2350);--sky2:light-dark(#1d6fd6,#123a7a);
+--sea:light-dark(#cfe3f7,#0f2440);--land:light-dark(#f4ead7,#2a3446);--land2:light-dark(#e9e3d8,#1c2636);--coast:light-dark(#9fb6cf,#3a4d69);
+--acc:#ff4a2b;
+--c-ifs:light-dark(#1565c0,#5aa2ff);--c-aifs:light-dark(#e0301e,#ff6a55);--c-gfs:light-dark(#c98200,#f6b73c);
+--c-icon:light-dark(#0f8a7b,#3cc9b5);--c-ukmo:light-dark(#7046c4,#a98af0);--c-gem:light-dark(#5f6b7b,#a4b0bf);--c-per:light-dark(#9aa5b4,#5d6b80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0 0 .35em}
+h1{font-size:clamp(34px,5vw,54px)}h2{font-size:clamp(28px,3.6vw,42px)}h3{font-size:22px}
+p{margin:0 0 .9em;max-width:68ch}a{color:inherit}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}.small{font-size:14px}
+.sky{background:linear-gradient(160deg,var(--sky1),var(--sky2));color:#fff}
+.sky .mute{color:#cfe0fa}
+.sky{--c-ifs:#8cc1ff;--c-aifs:#ff7a66;--c-gfs:#ffc451;--c-icon:#4fe0c9;--c-ukmo:#c3a8ff;--c-gem:#c9d3df;--c-per:#9fb3cc}
+.sky .track em{text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.soft{background:var(--card)}
+header.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{display:flex;align-items:center;gap:14px;padding:6px max(5vw,16px)}
+header.top b{font:700 22px "Barlow Condensed",sans-serif;white-space:nowrap}
+@media(max-width:640px){header.top b{display:none}}
+.scroll{overflow-x:auto;display:flex;gap:2px}
+header.top a{flex:none;text-decoration:none;padding:10px 11px;border-radius:8px;font-weight:600;font-size:15px}
+header.top a:hover,header.top a:focus-visible{background:var(--card)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0}
+.seg{display:inline-flex;border-radius:12px;padding:3px;background:rgba(127,140,160,.18);flex-wrap:wrap}
+.seg button{font:600 15px Barlow,sans-serif;min-height:42px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sky .seg button[aria-pressed=true]{background:#fff;color:#0b3f97}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input[type=date]{font:500 16px Barlow,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sky select{border-color:transparent}
+.btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.lbl{font-size:14px;font-weight:600;margin-right:6px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.race{display:grid;gap:10px}
+.lane{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+.lane .nm b{display:block;font:700 21px/1.05 "Barlow Condensed",sans-serif}
+.lane .nm span{font-size:13px;opacity:.85}
+.track{position:relative;height:46px;background:rgba(255,255,255,.12);border-radius:10px;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:10px}
+.track em{position:absolute;top:50%;transform:translateY(-50%);font:700 22px "Barlow Condensed",sans-serif;font-style:normal;padding:0 10px;white-space:nowrap}
+.lane.per .track i{background:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 8px,rgba(255,255,255,.15) 8px 16px)!important}
+.lane.off{opacity:.5}
+.medal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#0b3f97;font:700 15px Barlow,sans-serif;margin-right:6px;vertical-align:2px}
+@media(max-width:520px){.lane{grid-template-columns:104px minmax(0,1fr)}.lane .nm b{font-size:18px}.track em{font-size:18px}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .6s cubic-bezier(.2,.8,.2,1),background .3s}.track em{transition:left .6s cubic-bezier(.2,.8,.2,1)}}
+.big{font:700 clamp(40px,6vw,64px)/1 "Barlow Condensed",sans-serif}
+.explain{background:rgba(255,255,255,.1);border-radius:14px;padding:16px 18px;margin-top:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:800px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:14px;padding:18px 20px}
+.mapwrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:24px;align-items:start}
+@media(max-width:900px){.mapwrap{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%}
+svg text{font-family:Barlow,sans-serif;font-size:13px;fill:var(--mute)}
+svg .lab{font-weight:700;font-size:14px}
+svg .city{font-weight:600;font-size:12.5px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+svg .pt{cursor:pointer}
+svg .pt:focus-visible circle.ring{stroke:var(--acc);stroke-width:3}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:3px 10px 3px 6px;border-radius:99px;background:var(--card)}
+.chip i{width:14px;height:14px;border-radius:50%}
+.mini .lane{grid-template-columns:110px minmax(0,1fr)}
+.mini .track{height:32px;background:var(--line)}
+.mini .track em{font-size:17px;color:var(--ink)}
+.mini .lane .nm b{font-size:17px}
+.hm{border-collapse:separate;border-spacing:3px;width:100%;font-size:13px}
+.hm td,.hm th{text-align:center;padding:7px 2px;border-radius:6px;font-weight:600}
+.hm th{color:var(--mute);font-weight:600}.hm th:first-child,.hm td:first-child{text-align:left;padding-left:6px;white-space:nowrap}
+.tbl{overflow-x:auto}
+.ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.evc{background:var(--card);border-radius:14px;padding:16px 18px;cursor:pointer;border:2px solid transparent;text-align:left;font:inherit;color:inherit}
+.evc:hover{border-color:var(--line)}
+.evc .k{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;color:#fff;display:inline-block;margin-bottom:8px}
+.evc h3{font-size:21px;margin:0 0 4px}
+.rgrid{display:grid;gap:3px;font-size:13px}
+.rgrid div{text-align:center;padding:6px 0;border-radius:5px;font-weight:600}
+.rgrid .h{color:var(--mute);font-weight:600}
+.rgrid .m{text-align:left;font-weight:700;padding-left:4px}
+.warn{border-left:5px solid var(--acc);padding:14px 18px;background:var(--card);border-radius:0 12px 12px 0;margin:14px 0}
+.story{font:600 clamp(19px,2.2vw,24px)/1.3 Barlow,sans-serif;max-width:52ch;margin:4px 0 14px}
+#loading{padding:40px max(5vw,16px);font-size:18px}
+footer{border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<b>¿Quién acierta el tiempo?</b>
+<nav class="scroll" aria-label="Secciones">
+<a href="#carrera">Carrera</a><a href="#mapa">Mapa</a><a href="#memoria">Se desvanece</a><a href="#maquina">Máquina del tiempo</a><a href="#meses">Mes a mes</a><a href="#episodios">Episodios</a><a href="#hoy">Hoy</a><a href="#como">Cómo funciona</a>
+</nav>
+</div></header>
+
+<div id="loading">Cargando los datos de los modelos… <span id="prog"></span></div>
+
+<main id="app" hidden>
+<section id="carrera" class="band sky">
+<div class="in hero">
+<div>
+<h1 id="h1">¿Qué modelo acierta más el tiempo en España?</h1>
+<p class="mute" id="sub"></p>
+<div class="ctl" style="flex-direction:column;align-items:flex-start">
+<div><span class="lbl">Con cuánta antelación</span><div class="seg" id="seg-lead" role="group" aria-label="Días de antelación"></div></div>
+<div><span class="lbl">Qué miramos</span><div class="seg" id="seg-var" role="group" aria-label="Variable"></div></div>
+<div><label class="lbl" for="sel-scope">Dónde</label><select id="sel-scope"></select></div>
+</div>
+<div class="explain" id="explain"></div>
+</div>
+<div>
+<div class="race" id="race"></div>
+<p class="small mute" style="margin-top:12px" id="racenote"></p>
+</div>
+</div>
+</section>
+
+<section id="mapa" class="band">
+<div class="in">
+<h2 id="maph">El ganador en cada ciudad</h2>
+<p class="mute" id="mapsub">Cada punto se colorea con el modelo que más acierta allí. Pulsa una ciudad para ver su clasificación.</p>
+<div class="mapwrap">
+<div><svg id="map" role="img" aria-label="Mapa de España con el modelo ganador en cada ciudad"></svg><div class="legend" id="maplegend"></div></div>
+<div class="card" id="citycard"></div>
+</div>
+</div>
+</section>
+
+<section id="memoria" class="band soft">
+<div class="in grid2" style="align-items:center">
+<div>
+<h2>La previsión se desvanece con los días</h2>
+<p class="story" id="decaystory"></p>
+<p>Cada línea es un modelo: cuánto falla según con cuántos días de antelación se hizo la previsión. La línea gris discontinua es la referencia más simple posible: <b>decir que hará lo mismo que hoy</b>. Un modelo solo sirve si queda claramente por debajo de esa línea.</p>
+<p class="small mute">Usa los botones de arriba (qué miramos y dónde) para cambiar la vista.</p>
+</div>
+<svg id="decay" height="360" role="img" aria-label="Error de cada modelo según los días de antelación"></svg>
+</div>
+</section>
+
+<section id="maquina" class="band">
+<div class="in">
+<h2>Máquina del tiempo</h2>
+<p>Elige una ciudad y un día y mira qué anunciaba cada modelo 7, 5, 3 y 1 día antes, y lo que pasó de verdad.</p>
+<div class="ctl">
+<div><label class="lbl" for="sel-city">Ciudad</label><select id="sel-city"></select></div>
+<div><label class="lbl" for="in-date">Día</label><input type="date" id="in-date"></div>
+<button class="btn" type="button" id="b-rand">Día al azar</button>
+<button class="btn" type="button" id="b-hard">El día más difícil</button>
+</div>
+<p class="story" id="tmstory"></p>
+<svg id="conv" height="380" role="img" aria-label="Previsión de cada modelo según los días de antelación frente a lo que pasó"></svg>
+<h3 style="margin-top:28px" id="striph">Todo el periodo de un vistazo</h3>
+<p class="small mute" id="stripsub"></p>
+<div class="ctl" style="margin:8px 0"><label class="lbl" for="sel-smodel">Modelo</label><select id="sel-smodel"></select></div>
+<svg id="strip" height="240" role="img" aria-label="Lo que pasó cada día frente a lo que anunciaba el modelo"></svg>
+</div>
+</section>
+
+<section id="meses" class="band soft">
+<div class="in">
+<h2>Mes a mes: hay modelos de invierno y de verano</h2>
+<p id="hmsub" class="mute"></p>
+<div class="ctl"><label class="lbl" for="sel-hm">Dónde</label><select id="sel-hm"></select></div>
+<div class="tbl"><table class="hm" id="hm"></table></div>
+</div>
+</section>
+
+<section id="episodios" class="band">
+<div class="in">
+<h2>Episodios: ¿quién lo vio venir?</h2>
+<p>Los días más extremos del periodo: las mayores lluvias, el calor y el frío más intensos y las grandes sorpresas, cuando todos fallaron. Pulsa una tarjeta para abrirla en la máquina del tiempo.</p>
+<div class="ev" id="events"></div>
+</div>
+</section>
+
+<section id="hoy" class="band sky">
+<div class="in">
+<h2>Hoy: qué dice cada modelo para los próximos 10 días</h2>
+<p class="mute" id="todaysub"></p>
+<div class="ctl"><div><label class="lbl" for="sel-tcity">Ciudad</label><select id="sel-tcity"></select></div>
+<div><span class="lbl">Temperatura</span><div class="seg" id="seg-tv" role="group" aria-label="Temperatura máxima o mínima"></div></div></div>
+<h3 id="todayh">Temperatura máxima prevista (°C)</h3>
+<svg id="today" height="320" role="img" aria-label="Máxima prevista por cada modelo para los próximos 10 días"></svg>
+<h3 style="margin-top:22px">Lluvia prevista (mm)</h3>
+<div class="tbl"><div class="rgrid" id="train"></div></div>
+</div>
+</section>
+
+<section id="como" class="band">
+<div class="in">
+<h2>Cómo funciona, sin tecnicismos</h2>
+<div class="grid3" id="howto"></div>
+<div class="warn" id="caveat"></div>
+</div>
+</section>
+</main>
+
+<footer class="band small mute"><div class="in" id="foot"></div></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
