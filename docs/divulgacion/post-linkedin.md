@@ -1,6 +1,7 @@
 # Post de LinkedIn — ¿Quién acierta el tiempo?
 
-> Para publicar con `video/renders/quien-acierta-el-tiempo.mp4`. Texto tal cual, sin negritas.
+> Publicado en LinkedIn el 18-12-2026 hacia las 16:05: https://www.linkedin.com/feed/update/urn:li:activity:7539706831514931201/
+> Vídeo subido: `video/renders/quien-acierta-el-tiempo_linkedin.mp4` (el mismo, recomprimido a 6,8 MB). Texto tal cual, sin negritas.
 > Con enlace al repositorio público (código, datos y vídeo; la música y los efectos de HeyGen no se incluyen).
 > Cifras comprobadas en `app/web/data/summary.json`, generado el 18-12-2026.
 
