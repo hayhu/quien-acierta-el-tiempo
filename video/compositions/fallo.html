@@ -1,0 +1,119 @@
+<template>
+  <style>
+    @font-face{font-family:'Barlow Condensed';font-weight:600;font-style:normal;src:url('assets/fonts/BarlowCondensed-600.woff2') format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-style:normal;src:url('assets/fonts/BarlowCondensed-700.woff2') format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-style:normal;src:url('assets/fonts/BarlowCondensed-800.woff2') format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-style:normal;src:url('assets/fonts/Barlow-500.woff2') format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-style:normal;src:url('assets/fonts/Barlow-600.woff2') format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-style:normal;src:url('assets/fonts/Barlow-700.woff2') format('woff2')}
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: 'Barlow', sans-serif; color: #fff;
+      background: linear-gradient(160deg, #0b3f97 0%, #1d6fd6 100%); }
+    #f-a { position: absolute; left: 0; right: 0; top: 170px; text-align: center; }
+    #f-a1 { font-weight: 600; font-size: 66px; color: rgba(255,255,255,.88); }
+    #f-a2, #f-a3 { font-family: 'Barlow Condensed'; font-weight: 800; font-size: 160px; line-height: .98; }
+    #f-a3 { color: #ffd23f; }
+    #f-a span { display: inline-block; }
+    #f-b { position: absolute; left: 0; right: 0; top: 690px; text-align: center; }
+    #f-b1 { display: inline-block; vertical-align: middle; font-weight: 700; font-size: 78px; margin-right: 34px; }
+    #f-mucho { display: inline-block; vertical-align: middle; padding: 6px 34px 10px; border: 10px solid #ff4a2b; border-radius: 18px;
+      font-family: 'Barlow Condensed'; font-weight: 800; font-size: 150px; line-height: 1; color: #ff4a2b; background: #fff; }
+    #f-cal { position: absolute; left: 290px; top: 70px; width: 1340px; height: 220px; }
+    .f-day { position: absolute; top: 0; width: 150px; height: 150px; border-radius: 22px; background: rgba(255,255,255,.14); text-align: center; }
+    .f-day b { display: block; margin-top: 14px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 84px; line-height: 1; }
+    .f-day i { font-style: normal; font-weight: 700; font-size: 28px; letter-spacing: .1em; opacity: .8; }
+    #f-d0 { background: #ffd23f; color: #3a2a00; }
+    #f-d7 { background: #fff; color: #0b3f97; }
+    #f-arrow { position: absolute; left: 75px; top: 172px; width: 1190px; height: 8px; border-radius: 4px; background: #ffd23f; transform-origin: 0 50%; }
+    #f-arrow::after { content: ''; position: absolute; right: -14px; top: -11px; border: 15px solid transparent; border-left: 22px solid #ffd23f; }
+    .f-tag { position: absolute; top: 192px; font-weight: 700; font-size: 30px; letter-spacing: .06em; }
+    .f-card { position: absolute; top: 330px; width: 650px; height: 520px; border-radius: 36px; padding: 40px 48px; overflow: hidden; }
+    #f-l { left: 290px; background: #5d7393; }
+    #f-r { left: 980px; background: #ffc93c; color: #3a2200; }
+    .f-lab { font-weight: 700; font-size: 40px; line-height: 1.1; }
+    .f-sub { font-weight: 600; font-size: 30px; opacity: .8; margin-top: 4px; }
+    .f-ico { position: absolute; right: 40px; top: 40px; width: 220px; height: 190px; }
+    .f-temp { position: absolute; left: 44px; top: 250px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 190px; line-height: 1; }
+    .f-what { position: absolute; left: 50px; top: 440px; font-weight: 700; font-size: 50px; }
+    #f-stamp { position: absolute; left: 400px; top: 790px; padding: 8px 26px 12px; border: 10px solid #ff4a2b; border-radius: 20px; background: #fff;
+      font-family: 'Barlow Condensed'; font-weight: 800; font-size: 78px; line-height: 1; color: #ff4a2b; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="fallo" data-width="1920" data-height="1080">
+    <div id="f-a">
+      <div id="f-a1"><span id="f-w1">Pero</span> <span id="f-w2">nadie</span> <span id="f-w3">te dice</span></div>
+      <div id="f-a2"><span id="f-w4">cuál</span> <span id="f-w5">acertó</span> <span id="f-w6">de verdad</span></div>
+      <div id="f-a3"><span id="f-w7">en tu ciudad</span></div>
+    </div>
+    <div id="f-b"><span id="f-b1">Y a veces fallan</span><span id="f-mucho" data-layout-allow-overlap>MUCHO</span></div>
+    <div id="f-cal">
+      <div class="f-day" id="f-d0" style="left:0px"><b>2</b><i>ABR</i></div>
+      <div class="f-day" id="f-d1" style="left:170px"><b>3</b><i>ABR</i></div>
+      <div class="f-day" id="f-d2" style="left:340px"><b>4</b><i>ABR</i></div>
+      <div class="f-day" id="f-d3" style="left:510px"><b>5</b><i>ABR</i></div>
+      <div class="f-day" id="f-d4" style="left:680px"><b>6</b><i>ABR</i></div>
+      <div class="f-day" id="f-d5" style="left:850px"><b>7</b><i>ABR</i></div>
+      <div class="f-day" id="f-d6" style="left:1020px"><b>8</b><i>ABR</i></div>
+      <div class="f-day" id="f-d7" style="left:1190px"><b>9</b><i>ABR</i></div>
+      <div id="f-arrow"></div>
+      <div class="f-tag" id="f-t0" style="left:0px;color:#ffd23f">7 DÍAS ANTES</div>
+      <div class="f-tag" id="f-t7" style="left:1112px;width:230px;text-align:right">MADRID</div>
+    </div>
+    <div class="f-card" id="f-l">
+      <div class="f-lab">Lo que anunció<br />el modelo europeo</div>
+      <div class="f-sub">ECMWF, 7 días antes</div>
+      <svg class="f-ico" viewBox="0 0 220 190">
+        <g fill="#e9eef6"><ellipse cx="110" cy="80" rx="80" ry="44"/><ellipse cx="78" cy="62" rx="44" ry="40"/><ellipse cx="140" cy="54" rx="48" ry="46"/></g>
+        <g id="f-rain" stroke="#bfe0ff" stroke-width="9" stroke-linecap="round">
+          <line x1="70" y1="138" x2="62" y2="162"/><line x1="112" y1="138" x2="104" y2="162"/><line x1="154" y1="138" x2="146" y2="162"/>
+        </g>
+      </svg>
+      <div class="f-temp" id="f-lt">17 °C</div>
+      <div class="f-what" id="f-lw">y lluvia</div>
+    </div>
+    <div class="f-card" id="f-r">
+      <div class="f-lab">Lo que pasó<br />de verdad</div>
+      <div class="f-sub">el 9 de abril en Madrid</div>
+      <svg class="f-ico" viewBox="0 0 220 190">
+        <g id="f-rays" style="transform-origin:110px 95px" stroke="#ff8a00" stroke-width="12" stroke-linecap="round">
+          <line x1="110" y1="8" x2="110" y2="30"/><line x1="110" y1="160" x2="110" y2="182"/><line x1="23" y1="95" x2="45" y2="95"/><line x1="175" y1="95" x2="197" y2="95"/>
+          <line x1="48" y1="33" x2="64" y2="49"/><line x1="156" y1="141" x2="172" y2="157"/><line x1="48" y1="157" x2="64" y2="141"/><line x1="156" y1="49" x2="172" y2="33"/>
+        </g>
+        <circle cx="110" cy="95" r="46" fill="#ff8a00"/>
+      </svg>
+      <div class="f-temp" id="f-rt">25,6 °C</div>
+      <div class="f-what" id="f-rw">y sol</div>
+    </div>
+    <div id="f-stamp" data-layout-allow-overlap>FALLÓ POR 8,5 °C</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true })
+      const D = 13.47
+      // 1 · nadie te dice cuál acertó
+      ;[['#f-w1', .45], ['#f-w2', .71], ['#f-w3', .91], ['#f-w4', 1.29], ['#f-w5', 1.55], ['#f-w6', 2.05], ['#f-w7', 2.45]].forEach(([id, t]) =>
+        tl.fromTo(id, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, t))
+      tl.fromTo('#f-b1', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.16 }, 3.33)
+      tl.fromTo('#f-mucho', { opacity: 0, scale: 2.2, rotation: -5 }, { opacity: 1, scale: 1, rotation: -5, duration: 0.22, ease: 'power4.in' }, 3.95)
+      tl.to('#f-a, #f-b', { opacity: 0, filter: 'blur(12px)', duration: 0.22, ease: 'power3.in' }, 4.72)
+      // 2 · el caso real: calendario del 2 al 9 de abril
+      tl.fromTo('.f-day', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out', stagger: 0.045 }, 4.98)
+      tl.fromTo('#f-t0', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 5.2)
+      tl.fromTo('#f-arrow', { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: 'power2.inOut' }, 5.8)
+      tl.fromTo('#f-t7', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 6.92)
+      // lo que dijo el europeo
+      tl.fromTo('#f-l', { opacity: 0, x: -120, filter: 'blur(12px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out' }, 7.45)
+      tl.fromTo('#f-lt', { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'expo.out' }, 8.4)
+      tl.fromTo('#f-lw', { opacity: 0 }, { opacity: 1, duration: 0.18 }, 9.36)
+      tl.fromTo('#f-rain', { y: -14, opacity: 0.2 }, { y: 10, opacity: 1, duration: 0.42, ease: 'none', repeat: 9 }, 7.6)
+      // lo que pasó
+      tl.fromTo('#f-r', { opacity: 0, x: 120, filter: 'blur(12px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out' }, 10.05)
+      tl.fromTo('#f-rt', { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'expo.out' }, 10.34)
+      tl.fromTo('#f-rw', { opacity: 0 }, { opacity: 1, duration: 0.18 }, 11.68)
+      tl.fromTo('#f-rays', { rotation: 0 }, { rotation: 60, duration: D - 10.05, ease: 'none' }, 10.05)
+      // sello de fallo sobre la previsión
+      tl.fromTo('#f-stamp', { opacity: 0, scale: 2, rotation: -8 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.22, ease: 'power4.in' }, 11.82)
+      tl.to('#f-l', { filter: 'saturate(.4)', duration: 0.3 }, 12.05)
+      tl.to('#root > *', { opacity: 0, filter: 'blur(12px)', duration: 0.25, ease: 'power3.in' }, D - 0.3)
+      window.__timelines['fallo'] = tl
+    })()
+  </script>
+</template>

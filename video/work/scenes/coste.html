@@ -1,0 +1,82 @@
+<template>
+  <style>
+    @@FONTS@@
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: 'Barlow', sans-serif; color: #2a1a0e; background: #fff4df; }
+    #q-strip { position: absolute; left: 0; top: 0; width: 1920px; height: 26px; background-color: #c24e30;
+      background-image: repeating-linear-gradient(90deg, transparent 0 132px, #ead9c3 132px 138px); }
+    #q-a, #q-b { position: absolute; inset: 0; }
+    #q-t { position: absolute; left: 140px; top: 70px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 116px; line-height: 1; }
+    .q-row { position: absolute; left: 140px; width: 1640px; height: 170px; }
+    .q-big { position: absolute; left: 0; top: 0; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 150px; line-height: 1; color: #c24e30; }
+    .q-txt { position: absolute; left: 430px; top: 20px; font-weight: 700; font-size: 54px; line-height: 1.1; }
+    .q-sub { position: absolute; left: 430px; top: 92px; font-weight: 600; font-size: 36px; color: #7a5a3e; }
+    #q-tl { position: absolute; left: 1080px; top: 40px; width: 560px; height: 90px; }
+    #q-tl i { position: absolute; left: 0; top: 34px; width: 560px; height: 22px; border-radius: 11px; background: #f0dcc0; }
+    #q-fill { position: absolute; left: 0; top: 34px; width: 560px; height: 22px; border-radius: 11px; background: #c24e30; transform-origin: 0 50%; }
+    #q-tl b { position: absolute; top: -18px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 44px; }
+    .q-chip { display: inline-block; margin-right: 14px; padding: 8px 22px 10px; border-radius: 30px; background: #fff; box-shadow: 0 0 0 3px #ecd3b0;
+      font-weight: 700; font-size: 34px; }
+    #q-chips { position: absolute; left: 430px; top: 92px; }
+    #q-sun { position: absolute; left: 140px; top: 110px; width: 380px; height: 240px; overflow: hidden; }
+    #q-b1 { position: absolute; left: 580px; top: 110px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 130px; line-height: 1; }
+    #q-b2 { position: absolute; left: 584px; top: 250px; font-weight: 700; font-size: 54px; }
+    #q-cal { position: absolute; left: 1330px; top: 238px; width: 150px; height: 84px; border-radius: 16px; background: #c24e30; color: #fff; overflow: hidden; text-align: center; }
+    #q-calin { display: flex; flex-direction: column; }
+    #q-calin b { height: 84px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 54px; line-height: 84px; }
+    #q-nk { position: absolute; left: 140px; top: 460px; font-weight: 700; font-size: 42px; letter-spacing: .12em; color: #c24e30; }
+    #q-n { position: absolute; left: 140px; top: 520px; width: 1500px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 104px; line-height: 1; }
+    #q-aemet { position: absolute; left: 140px; top: 772px; padding: 10px 30px 14px; border-radius: 18px; background: #0b3f97; color: #fff;
+      font-family: 'Barlow Condensed'; font-weight: 800; font-size: 64px; line-height: 1; }
+  </style>
+  <div id="root" data-composition-id="coste" data-width="1920" data-height="1080">
+    <div id="q-strip"></div>
+    <div id="q-a">
+      <div id="q-t">¿Lo que ha costado?</div>
+      <div class="q-row" id="q-r1" style="top:260px"><div class="q-big">2 h</div><div class="q-txt">de la pregunta a la app</div><div class="q-sub">del pincho de las 13:07 a las 14:56</div>
+        <div id="q-tl"><i></i><span id="q-fill"></span><b style="left:0">13:07</b><b style="left:450px">14:56</b></div></div>
+      <div class="q-row" id="q-r2" style="top:470px"><div class="q-big">0 €</div><div class="q-txt">en datos: todos abiertos</div>
+        <div id="q-chips"><span class="q-chip">Open-Meteo</span><span class="q-chip">Copernicus ERA5</span><span class="q-chip">Natural Earth</span></div></div>
+      <div class="q-row" id="q-r3" style="top:680px"><div class="q-big">0</div><div class="q-txt">líneas de código escritas por mí</div><div class="q-sub">lo escribió todo Claude</div></div>
+    </div>
+    <div id="q-b">
+      <svg id="q-sun" viewBox="0 0 380 240">
+        <g id="q-sunb"><circle cx="190" cy="200" r="86" fill="#ffb020"/>
+          <g stroke="#ffb020" stroke-width="12" stroke-linecap="round"><line x1="190" y1="70" x2="190" y2="40"/><line x1="95" y1="108" x2="74" y2="87"/><line x1="285" y1="108" x2="306" y2="87"/><line x1="56" y1="196" x2="26" y2="196"/><line x1="324" y1="196" x2="354" y2="196"/></g></g>
+        <rect x="0" y="200" width="380" height="40" fill="#fff4df"/><line x1="10" y1="200" x2="370" y2="200" stroke="#c24e30" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+      <div id="q-b1">Se actualiza sola</div>
+      <div id="q-b2">cada mañana a las 9:00</div>
+      <div id="q-cal"><div id="q-calin"><b>19 DIC</b><b>20 DIC</b><b>21 DIC</b><b>22 DIC</b></div></div>
+      <div id="q-nk">PRÓXIMO PASO</div>
+      <div id="q-n">Compararla con las estaciones oficiales de medición</div>
+      <div id="q-aemet">AEMET</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true })
+      const D = 13.16
+      tl.fromTo('#q-strip', { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: 0.6, ease: 'expo.out' }, 0.05)
+      tl.fromTo('#q-t', { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2 }, 0.42)
+      // 2 h · 0 € · 0 líneas, cada una con su palabra
+      tl.fromTo('#q-r1', { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, 1.5)
+      tl.fromTo('#q-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'power2.inOut' }, 1.75)
+      tl.fromTo('#q-r2', { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, 2.4)
+      tl.fromTo('.q-chip', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: 'expo.out', stagger: 0.1 }, 3.65)
+      tl.fromTo('#q-r3', { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, 5.0)
+      tl.to('#q-a', { opacity: 0, filter: 'blur(12px)', duration: 0.22, ease: 'power3.in' }, 7.05)
+      // se actualiza sola: amanece y pasan los días
+      tl.fromTo('#q-sunb', { y: 120 }, { y: 0, duration: 0.9, ease: 'power2.out' }, 7.3)
+      tl.fromTo('#q-sun', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 7.3)
+      tl.fromTo('#q-b1', { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2 }, 7.34)
+      tl.fromTo('#q-b2', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18 }, 8.24)
+      tl.fromTo('#q-cal', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.8)' }, 8.3)
+      ;[1, 2, 3].forEach(k => tl.to('#q-calin', { y: -84 * k, duration: 0.2, ease: 'power3.out' }, 8.55 + 0.42 * k))
+      tl.fromTo('#q-nk', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 9.04)
+      tl.fromTo('#q-n', { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.22 }, 9.8)
+      tl.fromTo('#q-aemet', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(1.8)' }, 10.74)
+      tl.to('#q-b, #q-strip', { opacity: 0, filter: 'blur(14px)', duration: 0.3, ease: 'power3.in' }, D - 0.34)
+      window.__timelines['coste'] = tl
+    })()
+  </script>
+</template>

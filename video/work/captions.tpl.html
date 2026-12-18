@@ -1,0 +1,28 @@
+<template>
+  <style>
+    @@FONTS@@
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    .cg { position: absolute; left: 0; right: 0; bottom: 104px; text-align: center; opacity: 0; visibility: hidden; overflow: visible; }
+    .cp { display: inline-block; padding: 10px 28px 12px; border-radius: 16px; background: rgba(7, 20, 44, .78);
+          font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 50px; line-height: 1.15; color: #ffffff; letter-spacing: .005em; }
+    .cw { color: rgba(255, 255, 255, .62); }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+@@GROUPS@@
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true })
+      function G(i, s, e, ws) {
+        const g = '#cg' + i
+        tl.set(g, { visibility: 'visible' }, s)
+        tl.fromTo(g, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'power2.out' }, s)
+        ws.forEach((t, j) => tl.set('#cw' + i + '_' + j, { color: '#ffffff' }, Math.max(s, t)))
+        tl.to(g, { opacity: 0, duration: 0.1, ease: 'power2.in' }, e - 0.1)
+        tl.set(g, { opacity: 0, visibility: 'hidden' }, e)
+      }
+@@JS@@
+      window.__timelines['captions'] = tl
+    })()
+  </script>
+</template>

@@ -1,0 +1,87 @@
+{
+ "n01": {
+  "text": "Dieciocho de diciembre, la una y siete. Pausa del pincho de tortilla.",
+  "dur": 3.76,
+  "gen": "8.98"
+ },
+ "n02": {
+  "text": "Y la pregunta de siempre entre aficionados: ¿qué modelo acierta más el tiempo?",
+  "dur": 4.0,
+  "gen": "5.66"
+ },
+ "n03": {
+  "text": "Un modelo es un programa que simula la atmósfera en un superordenador.",
+  "dur": 3.49,
+  "gen": "5.7"
+ },
+ "n04": {
+  "text": "Divide el planeta en cuadrados de diez a veinticinco kilómetros y calcula qué pasará en cada uno.",
+  "dur": 5.47,
+  "gen": "6.31"
+ },
+ "n05": {
+  "text": "Europa tiene el ECMWF, y una versión con inteligencia artificial. Estados Unidos, el GFS. Alemania, Reino Unido y Canadá, los suyos.",
+  "dur": 7.27,
+  "gen": "7.46"
+ },
+ "n06": {
+  "text": "Pero nadie te dice cuál acertó de verdad en tu ciudad. Y a veces fallan mucho.",
+  "dur": 4.24,
+  "gen": "5.67"
+ },
+ "n07": {
+  "text": "Siete días antes del nueve de abril, en Madrid, el europeo anunciaba diecisiete grados y lluvia. Hizo veinticinco y medio, y sol.",
+  "dur": 7.08,
+  "gen": "7.56"
+ },
+ "n08": {
+  "text": "Así que, entre el pincho y el café, se lo encargué a Claude.",
+  "dur": 3.04,
+  "gen": "6.01"
+ },
+ "n09": {
+  "text": "Primero investigó si ya existía algo así. No existía.",
+  "dur": 2.94,
+  "gen": "5.45"
+ },
+ "n10": {
+  "text": "Luego encontró un archivo con lo que dijo cada modelo hasta siete días antes, y lo que pasó de verdad.",
+  "dur": 5.28,
+  "gen": "6.36"
+ },
+ "n11": {
+  "text": "Con eso construyó la app: veintisiete ciudades, seis modelos y más de trescientas mil previsiones comparadas.",
+  "dur": 6.1,
+  "gen": "6.79"
+ },
+ "n12": {
+  "text": "Una carrera para ver quién gana, un mapa con el ganador de cada ciudad, y una máquina del tiempo.",
+  "dur": 5.08,
+  "gen": "6.47"
+ },
+ "n13": {
+  "text": "Resultado: a una semana vista, la inteligencia artificial europea falla dos grados de media, y gana en veintiuna de las veintisiete ciudades.",
+  "dur": 7.92,
+  "gen": "7.63"
+ },
+ "n14": {
+  "text": "Decir que hará como hoy falla más de tres.",
+  "dur": 2.28,
+  "gen": "4.87"
+ },
+ "n15": {
+  "text": "¿Lo que ha costado? Unas dos horas, y cero euros en datos, todos abiertos. Y yo, no he escrito ni una sola línea de código.",
+  "dur": 6.54,
+  "gen": "7.16"
+ },
+ "n16": {
+  "text": "Se actualiza sola cada mañana. Próximo paso: compararla con las estaciones oficiales de medición.",
+  "dur": 5.07,
+  "gen": "6.27"
+ },
+ "n17": {
+  "text": "¿Quién acierta el tiempo? Ahora, ya lo sabemos.",
+  "dur": 2.43,
+  "gen": "5.2"
+ }
+}

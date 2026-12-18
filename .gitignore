@@ -6,3 +6,8 @@ __pycache__/
 video/renders/
 video/node_modules/
 video/.hyperframes/
+video/.media/
+video/work/snap*/
+video/assets/music/
+video/assets/sfx/
+video/.thumbnails/

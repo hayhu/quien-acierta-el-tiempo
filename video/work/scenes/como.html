@@ -1,0 +1,82 @@
+<template>
+  <style>
+    @@FONTS@@
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: 'Barlow', sans-serif; color: #0c1a2e; background: #f2f6fb; }
+    .k-k { position: absolute; left: 140px; top: 70px; font-weight: 700; font-size: 40px; letter-spacing: .1em; color: #1d6fd6; }
+    #k-a { position: absolute; inset: 0; }
+    #k-stack { position: absolute; left: 140px; top: 240px; width: 760px; height: 520px; }
+    .k-sheet { position: absolute; width: 560px; height: 300px; border-radius: 24px; background: #fff; box-shadow: 0 0 0 3px #d4e0ef, 0 14px 0 rgba(12,26,46,.06); padding: 14px 32px; }
+    .k-sheet b { font-family: 'Barlow Condensed'; font-weight: 800; font-size: 54px; color: #0b3f97; }
+    .k-sheet svg { position: absolute; left: 32px; bottom: 30px; }
+    #k-l1 { position: absolute; left: 140px; top: 170px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 70px; line-height: 1; }
+    #k-l2 { position: absolute; left: 1150px; top: 170px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 70px; line-height: 1; }
+    #k-vs { position: absolute; left: 960px; top: 430px; width: 130px; height: 130px; border-radius: 65px; background: #0c1a2e; color: #fff;
+      font-family: 'Barlow Condensed'; font-weight: 800; font-size: 64px; line-height: 130px; text-align: center; }
+    #k-truth { position: absolute; left: 1150px; top: 250px; width: 620px; height: 470px; border-radius: 30px; background: #0b3f97; color: #fff; padding: 40px 44px; }
+    #k-truth b { display: block; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 76px; line-height: 1; }
+    #k-truth span { display: block; margin-top: 14px; font-weight: 600; font-size: 36px; line-height: 1.25; color: #cfe3f7; }
+    #k-truth svg { position: absolute; right: 44px; bottom: 36px; }
+    #k-src { position: absolute; left: 140px; top: 790px; font-weight: 600; font-size: 32px; color: #4a6283; }
+    #k-b { position: absolute; inset: 0; }
+    #k-map { position: absolute; left: 120px; top: 190px; width: 780px; height: @@MAP_COMO_H@@px; }
+    .k-stat { position: absolute; left: 1010px; }
+    .k-n { font-family: 'Barlow Condensed'; font-weight: 800; font-size: 160px; line-height: .9; font-variant-numeric: tabular-nums; }
+    .k-u { font-weight: 700; font-size: 52px; color: #23395b; }
+    #k-sw { position: absolute; left: 130px; top: 50px; display: flex; gap: 12px; }
+    #k-sw i { width: 64px; height: 26px; border-radius: 13px; }
+  </style>
+  <div id="root" data-composition-id="como" data-width="1920" data-height="1080">
+    <div id="k-a">
+      <div class="k-k" id="k-k1">CÓMO SE HIZO</div>
+      <div id="k-l1">Lo que dijo cada modelo</div>
+      <div id="k-l2">Lo que pasó de verdad</div>
+      <div id="k-stack">
+        <div class="k-sheet" id="k-s7" style="left:0px;top:0px"><b>hace 7 días</b><svg width="490" height="120"><polyline points="0,90 70,60 140,80 210,40 280,70 350,30 420,60 490,40" fill="none" stroke="#e0301e" stroke-width="6"/><polyline points="0,70 70,80 140,50 210,60 280,30 350,50 420,40 490,70" fill="none" stroke="#c98200" stroke-width="6"/><polyline points="0,50 70,40 140,60 210,80 280,50 350,70 420,90 490,50" fill="none" stroke="#1565c0" stroke-width="6"/></svg></div>
+        <div class="k-sheet" id="k-s5" style="left:45px;top:82px"><b>hace 5 días</b><svg width="490" height="120"><polyline points="0,80 70,50 140,70 210,50 280,60 350,40 420,50 490,50" fill="none" stroke="#e0301e" stroke-width="6"/><polyline points="0,60 70,70 140,60 210,50 280,40 350,50 420,50 490,60" fill="none" stroke="#c98200" stroke-width="6"/><polyline points="0,50 70,50 140,60 210,70 280,50 350,60 420,70 490,50" fill="none" stroke="#1565c0" stroke-width="6"/></svg></div>
+        <div class="k-sheet" id="k-s3" style="left:90px;top:164px"><b>hace 3 días</b><svg width="490" height="120"><polyline points="0,70 70,55 140,60 210,55 280,55 350,50 420,50 490,52" fill="none" stroke="#e0301e" stroke-width="6"/><polyline points="0,62 70,62 140,58 210,55 280,50 350,52 420,52 490,56" fill="none" stroke="#c98200" stroke-width="6"/><polyline points="0,56 70,52 140,58 210,60 280,52 350,55 420,58 490,52" fill="none" stroke="#1565c0" stroke-width="6"/></svg></div>
+        <div class="k-sheet" id="k-s1" style="left:135px;top:246px"><b>hace 1 día</b><svg width="490" height="120"><polyline points="0,60 70,56 140,56 210,54 280,54 350,52 420,52 490,53" fill="none" stroke="#e0301e" stroke-width="6"/><polyline points="0,58 70,57 140,56 210,55 280,53 350,53 420,53 490,54" fill="none" stroke="#c98200" stroke-width="6"/><polyline points="0,57 70,55 140,57 210,56 280,53 350,54 420,54 490,53" fill="none" stroke="#1565c0" stroke-width="6"/></svg></div>
+      </div>
+      <div id="k-vs">vs</div>
+      <div id="k-truth"><b>El tiempo<br />que hizo</b><span>Reanálisis ERA5 · Copernicus</span>
+        <svg width="120" height="170" viewBox="0 0 120 170"><rect x="42" y="8" width="36" height="120" rx="18" fill="none" stroke="#fff" stroke-width="8"/><circle cx="60" cy="140" r="26" fill="#ff4a2b"/><rect x="52" y="60" width="16" height="80" rx="8" fill="#ff4a2b"/></svg></div>
+    </div>
+    <div id="k-b">
+      <div class="k-k" id="k-k2">CON ESO, LA APP</div>
+      <div id="k-map">@@MAP_COMO@@</div>
+      <div class="k-stat" id="k-st1" style="top:120px"><div class="k-n" id="k-n1">27</div><div class="k-u">ciudades</div></div>
+      <div class="k-stat" id="k-st2" style="top:365px"><div class="k-n">6</div><div class="k-u">modelos</div>
+        <div id="k-sw"><i style="background:#1565c0"></i><i style="background:#e0301e"></i><i style="background:#c98200"></i><i style="background:#0f8a7b"></i><i style="background:#7046c4"></i><i style="background:#5f6b7b"></i></div></div>
+      <div class="k-stat" id="k-st3" style="top:610px"><div class="k-n" id="k-n3" style="color:#ff4a2b">300.618</div><div class="k-u">previsiones comparadas</div></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true })
+      const D = 12.63
+      tl.fromTo('#k-k1', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.2)
+      tl.fromTo('#k-l1', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18 }, 1.29)
+      // las previsiones de 7, 5, 3 y 1 día antes se apilan con "hasta siete días antes"
+      ;[['#k-s7', 2.3], ['#k-s5', 2.62], ['#k-s3', 2.94], ['#k-s1', 3.26]].forEach(([id, t]) =>
+        tl.fromTo(id, { opacity: 0, y: 60, rotation: -4 }, { opacity: 1, y: 0, rotation: 0, duration: 0.45, ease: 'expo.out' }, t))
+      tl.fromTo('#k-vs', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.8)' }, 4.2)
+      tl.fromTo('#k-l2', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18 }, 4.5)
+      tl.fromTo('#k-truth', { opacity: 0, x: 100, filter: 'blur(10px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out' }, 4.6)
+      tl.to('#k-a', { opacity: 0, filter: 'blur(12px)', duration: 0.2, ease: 'power3.in' }, 5.86)
+      // la app: 27 ciudades, 6 modelos, 300.618 previsiones
+      tl.fromTo('#k-b', { opacity: 0 }, { opacity: 1, duration: 0.01 }, 5.98)
+      tl.fromTo('#k-k2', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 6.08)
+      tl.fromTo('#k-map', { opacity: 0, scale: 0.94, filter: 'blur(10px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out' }, 6.1)
+      tl.fromTo('.k-dot', { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.4, ease: 'back.out(2)', stagger: 0.028 }, 7.45)
+      const n1 = document.getElementById('k-n1'), c1 = { v: 0 }
+      tl.fromTo('#k-st1', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, 7.45)
+      tl.fromTo(c1, { v: 0 }, { v: 27, duration: 0.75, ease: 'power2.out', onUpdate() { n1.textContent = Math.round(c1.v) } }, 7.45)
+      tl.fromTo('#k-st2', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, 8.92)
+      tl.fromTo('#k-sw i', { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: 'expo.out', stagger: 0.05 }, 9.05)
+      const n3 = document.getElementById('k-n3'), c3 = { v: 0 }
+      tl.fromTo('#k-st3', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, 10.04)
+      tl.fromTo(c3, { v: 0 }, { v: 300618, duration: 1.3, ease: 'power3.out', onUpdate() { n3.textContent = String(Math.round(c3.v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') } }, 10.04)
+      tl.to('#k-b', { x: -380, opacity: 0, filter: 'blur(18px)', duration: 0.34, ease: 'power3.in' }, D - 0.38)
+      window.__timelines['como'] = tl
+    })()
+  </script>
+</template>

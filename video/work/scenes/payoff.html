@@ -1,0 +1,68 @@
+<template>
+  <style>
+    @@FONTS@@
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: 'Barlow', sans-serif; color: #0c1a2e; background: #ffffff; }
+    #r-k { position: absolute; left: 140px; top: 80px; font-weight: 700; font-size: 44px; letter-spacing: .12em; color: #1d6fd6; }
+    #r-k span { display: inline-block; }
+    #r-who { position: absolute; left: 140px; top: 170px; font-weight: 700; font-size: 56px; color: #23395b; }
+    #r-name { position: absolute; left: 132px; top: 235px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 170px; line-height: 1; color: #e0301e; }
+    #r-falla { position: absolute; left: 140px; top: 440px; font-weight: 700; font-size: 56px; color: #23395b; }
+    #r-num { position: absolute; left: 128px; top: 490px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 300px; line-height: 1; font-variant-numeric: tabular-nums; }
+    #r-right { position: absolute; left: 1120px; top: 200px; width: 680px; }
+    #r-gana { font-weight: 700; font-size: 56px; color: #23395b; }
+    #r-grid { display: grid; grid-template-columns: repeat(9, 56px); gap: 14px; margin-top: 28px; }
+    .r-dot { display: block; width: 56px; height: 56px; border-radius: 28px; background: #e3e9f1; }
+    #r-21 { margin-top: 30px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 120px; line-height: 1; }
+    #r-21 small { display: block; font-family: 'Barlow'; font-weight: 700; font-size: 50px; color: #23395b; margin-top: 8px; }
+    #r-cmp { position: absolute; left: 1100px; top: 220px; width: 700px; }
+    .r-ln { font-weight: 700; font-size: 44px; margin-top: 30px; }
+    .r-bw { position: relative; height: 92px; margin-top: 10px; }
+    .r-b { position: absolute; left: 0; top: 0; height: 92px; border-radius: 14px; transform-origin: 0 50%; }
+    .r-v { position: absolute; top: 4px; white-space: nowrap; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 84px; line-height: 1; }
+  </style>
+  <div id="root" data-composition-id="payoff" data-width="1920" data-height="1080">
+    <div id="r-k"><span id="r-k1">RESULTADO</span> <span id="r-k2">· A UNA SEMANA VISTA</span></div>
+    <div id="r-who">La inteligencia artificial europea</div>
+    <div id="r-name">ECMWF AIFS</div>
+    <div id="r-falla">falla de media</div>
+    <div id="r-num"><span id="r-nv">2,0</span> °C</div>
+    <div id="r-right">
+      <div id="r-gana">y gana en</div>
+      <div id="r-grid">@@DOTS27@@</div>
+      <div id="r-21">21 de 27<small>ciudades</small></div>
+    </div>
+    <div id="r-cmp">
+      <div class="r-ln" style="color:#e0301e">ECMWF AIFS</div>
+      <div class="r-bw"><i class="r-b" style="width:315px;background:#e0301e"></i><div class="r-v" style="left:337px">2,0 °C</div></div>
+      <div class="r-ln" id="r-pl">Decir «hará como hoy»</div>
+      <div class="r-bw"><i class="r-b" id="r-pb" style="width:520px;background:repeating-linear-gradient(135deg,#9fb3cc 0 18px,#8399b5 18px 36px)"></i><div class="r-v" id="r-pv" style="left:542px;color:#5f6b7b">3,3 °C</div></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true })
+      const D = 12.35
+      tl.fromTo('#r-k1', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.16 }, 0.4)
+      tl.fromTo('#r-k2', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.16 }, 1.6)
+      tl.fromTo('#r-who', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18 }, 2.81)
+      tl.fromTo('#r-name', { opacity: 0, y: 40, filter: 'blur(12px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.45, ease: 'expo.out' }, 3.3)
+      tl.fromTo('#r-falla', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.16 }, 4.3)
+      // el número cae hasta 2,0 justo con "dos grados" (golpe del riser)
+      const nv = document.getElementById('r-nv'), c = { v: 6 }
+      tl.fromTo('#r-num', { opacity: 0, scale: 1.25, filter: 'blur(14px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.35, ease: 'expo.out' }, 4.55)
+      tl.fromTo(c, { v: 6 }, { v: 2.0, duration: 0.6, ease: 'expo.out', onUpdate() { nv.textContent = c.v.toFixed(1).replace('.', ',') } }, 4.55)
+      // 21 de 27: se encienden las ciudades
+      tl.fromTo('#r-gana', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18 }, 5.95)
+      tl.fromTo('.r-dot', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)', stagger: 0.02 }, 6.0)
+      for (let i = 0; i < 27; i++) { const el = document.getElementById('r-d' + i); tl.to(el, { backgroundColor: el.style.getPropertyValue('--c').trim(), duration: 0.12 }, 6.29 + i * 0.03 + (i > 20 ? 0.25 : 0)) }
+      tl.fromTo('#r-21', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 6.65)
+      // "hará como hoy": el contraste
+      tl.to('#r-right', { opacity: 0, filter: 'blur(12px)', duration: 0.22, ease: 'power3.in' }, 8.6)
+      tl.fromTo('#r-cmp .r-ln', { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.35, ease: 'expo.out', stagger: 0.5 }, 8.85)
+      tl.fromTo('#r-cmp .r-b', { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: 'expo.out', stagger: 1.25 }, 8.95)
+      tl.fromTo('#r-cmp .r-v', { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 1.5 }, 9.3)
+      tl.to('#root > *', { x: -420, opacity: 0, filter: 'blur(18px)', duration: 0.34, ease: 'power3.in' }, D - 0.38)
+      window.__timelines['payoff'] = tl
+    })()
+  </script>
+</template>

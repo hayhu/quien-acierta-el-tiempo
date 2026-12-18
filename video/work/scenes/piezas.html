@@ -1,0 +1,92 @@
+<template>
+  <style>
+    @@FONTS@@
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: 'Barlow', sans-serif; color: #fff;
+      background: linear-gradient(160deg, #0b3f97 0%, #1d6fd6 100%); }
+    .p-pan { position: absolute; inset: 0; }
+    .p-k { position: absolute; left: 140px; top: 70px; font-weight: 700; font-size: 40px; letter-spacing: .1em; color: #ffd23f; }
+    .p-t { position: absolute; left: 140px; top: 120px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 96px; line-height: 1; }
+    .p-row { position: absolute; left: 140px; height: 88px; width: 1640px; }
+    .p-name { position: absolute; left: 0; top: 10px; width: 400px; text-align: right; font-family: 'Barlow Condensed'; font-weight: 700; font-size: 58px; line-height: 1; }
+    .p-bar { position: absolute; left: 430px; top: 0; height: 76px; border-radius: 12px; transform-origin: 0 50%; }
+    .p-val { position: absolute; top: 8px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 60px; line-height: 1; }
+    #p-per { background: repeating-linear-gradient(135deg, #9fb3cc 0 18px, #8399b5 18px 36px); }
+    #p-map { position: absolute; left: 940px; top: 140px; }
+    .p-leg { position: absolute; left: 140px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 80px; line-height: 1; }
+    .p-leg i { display: inline-block; width: 44px; height: 44px; border-radius: 22px; margin-right: 22px; border: 5px solid #fff; vertical-align: 4px; }
+    .p-leg small { font-family: 'Barlow'; font-weight: 600; font-size: 40px; opacity: .85; margin-left: 14px; }
+    #p-chart { position: absolute; left: 140px; top: 250px; }
+    .p-lbl { font-family: 'Barlow Condensed'; font-weight: 800; font-size: 46px; }
+    .p-ax { font-family: 'Barlow'; font-weight: 600; font-size: 32px; fill: #cfe3f7; }
+    #p-flood { position: absolute; inset: 0; background: #ffffff; clip-path: inset(100% 0 0 0); }
+  </style>
+  <div id="root" data-composition-id="piezas" data-width="1920" data-height="1080">
+    <!-- 1 · la carrera -->
+    <div class="p-pan" id="p-1">
+      <div class="p-k">1 · LA CARRERA</div>
+      <div class="p-t">¿Quién falla menos a 7 días?</div>
+      <div class="p-row" style="top:300px"><div class="p-name">ECMWF AIFS</div><i class="p-bar" style="width:603px;background:#e0301e"></i><div class="p-val" style="left:1055px">2,0 °C</div></div>
+      <div class="p-row" style="top:400px"><div class="p-name">GEM</div><i class="p-bar" style="width:700px;background:#c9d3df"></i><div class="p-val" style="left:1152px">2,3 °C</div></div>
+      <div class="p-row" style="top:500px"><div class="p-name">ECMWF IFS</div><i class="p-bar" style="width:733px;background:#8cc1ff"></i><div class="p-val" style="left:1185px">2,4 °C</div></div>
+      <div class="p-row" style="top:600px"><div class="p-name">GFS</div><i class="p-bar" style="width:755px;background:#ffc451"></i><div class="p-val" style="left:1207px">2,5 °C</div></div>
+      <div class="p-row" style="top:700px"><div class="p-name">«Hará como hoy»</div><i class="p-bar" id="p-per" style="width:1000px"></i><div class="p-val" style="left:1452px">3,3 °C</div></div>
+    </div>
+    <!-- 2 · el mapa -->
+    <div class="p-pan" id="p-2">
+      <div class="p-k">2 · EL MAPA</div>
+      <div class="p-t" style="width:760px">El ganador de cada ciudad</div>
+      <div class="p-leg" id="p-l1" style="top:400px"><i style="background:#e0301e"></i>21<small>ECMWF AIFS</small></div>
+      <div class="p-leg" id="p-l2" style="top:510px"><i style="background:#5f6b7b"></i>3<small>GEM</small></div>
+      <div class="p-leg" id="p-l3" style="top:620px"><i style="background:#1565c0"></i>2<small>ECMWF IFS</small></div>
+      <div class="p-leg" id="p-l4" style="top:730px"><i style="background:#c98200"></i>1<small>GFS</small></div>
+      <div id="p-map">@@MAP_PIEZAS@@</div>
+    </div>
+    <!-- 3 · la máquina del tiempo -->
+    <div class="p-pan" id="p-3">
+      <div class="p-k">3 · LA MÁQUINA DEL TIEMPO</div>
+      <div class="p-t">Madrid, 9 de abril: lo que decía cada modelo</div>
+      <svg id="p-chart" width="1640" height="610" viewBox="0 0 1640 610">
+        <g stroke="rgba(255,255,255,.16)" stroke-width="2"><line x1="300" y1="20" x2="300" y2="540"/><line x1="600" y1="20" x2="600" y2="540"/><line x1="900" y1="20" x2="900" y2="540"/><line x1="1200" y1="20" x2="1200" y2="540"/></g>
+        <line id="p-real" x1="300" y1="133" x2="1240" y2="133" stroke="#ffffff" stroke-width="5" stroke-dasharray="16 12"/>
+        <text id="p-realt" x="1255" y="148" class="p-lbl" fill="#ffffff">Lo que pasó: 25,6 °C</text>
+        <polyline class="p-ln" points="300,417 600,63 900,110 1200,110" fill="none" stroke="#8cc1ff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+        <polyline class="p-ln" points="300,83 600,173 900,173 1200,123" fill="none" stroke="#ff7a66" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+        <polyline class="p-ln" points="300,473 600,367 900,137 1200,140" fill="none" stroke="#ffc451" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+        <polyline class="p-ln" points="300,340 600,280 900,240 1200,190" fill="none" stroke="#c9d3df" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+        <g class="p-tag"><text x="275" y="99" class="p-lbl" fill="#ff7a66" text-anchor="end">AIFS 27 °C</text></g>
+        <g class="p-tag"><text x="275" y="356" class="p-lbl" fill="#c9d3df" text-anchor="end">GEM 19 °C</text></g>
+        <g class="p-tag"><text x="275" y="433" class="p-lbl" fill="#8cc1ff" text-anchor="end">IFS 17 °C</text></g>
+        <g class="p-tag"><text x="275" y="500" class="p-lbl" fill="#ffc451" text-anchor="end">GFS 15 °C</text></g>
+        <text x="300" y="590" class="p-ax" text-anchor="middle">7 días antes</text><text x="600" y="590" class="p-ax" text-anchor="middle">5 días</text>
+        <text x="900" y="590" class="p-ax" text-anchor="middle">3 días</text><text x="1200" y="590" class="p-ax" text-anchor="middle">1 día antes</text>
+      </svg>
+    </div>
+    <div id="p-flood"></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true })
+      const D = 9.58
+      // 1 · carrera: las barras crecen (más corta = mejor)
+      tl.fromTo('#p-1 .p-k, #p-1 .p-t', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, stagger: 0.08 }, 0.25)
+      tl.fromTo('#p-1 .p-row', { opacity: 0 }, { opacity: 1, duration: 0.15, stagger: 0.07 }, 0.4)
+      tl.fromTo('#p-1 .p-bar', { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: 'expo.out', stagger: 0.07 }, 0.45)
+      tl.fromTo('#p-1 .p-val', { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.07 }, 0.85)
+      // whip al mapa
+      tl.to('#p-1', { x: -500, opacity: 0, filter: 'blur(18px)', duration: 0.3, ease: 'power3.in' }, 1.85)
+      tl.fromTo('#p-2', { x: 500, opacity: 0, filter: 'blur(18px)' }, { x: 0, opacity: 1, filter: 'blur(0px)', duration: 0.45, ease: 'expo.out' }, 2.12)
+      tl.fromTo('.p-dot', { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.4, ease: 'back.out(2)', stagger: 0.025 }, 2.4)
+      tl.fromTo('.p-leg', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: 'expo.out', stagger: 0.1 }, 2.85)
+      // whip a la máquina del tiempo
+      tl.to('#p-2', { x: -500, opacity: 0, filter: 'blur(18px)', duration: 0.3, ease: 'power3.in' }, 4.15)
+      tl.fromTo('#p-3', { x: 500, opacity: 0, filter: 'blur(18px)' }, { x: 0, opacity: 1, filter: 'blur(0px)', duration: 0.45, ease: 'expo.out' }, 4.42)
+      tl.fromTo('.p-tag', { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3, ease: 'expo.out', stagger: 0.08 }, 4.9)
+      tl.fromTo('.p-ln', { strokeDasharray: 1400, strokeDashoffset: 1400 }, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut', stagger: 0.15 }, 5.2)
+      tl.fromTo('#p-real', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 6.6)
+      tl.fromTo('#p-realt', { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.35, ease: 'expo.out' }, 6.75)
+      // inundación blanca hacia el resultado
+      tl.to('#p-flood', { clipPath: 'inset(0% 0 0 0)', duration: 0.42, ease: 'power2.inOut' }, D - 0.45)
+      window.__timelines['piezas'] = tl
+    })()
+  </script>
+</template>

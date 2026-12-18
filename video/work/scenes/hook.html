@@ -1,0 +1,94 @@
+<template>
+  <style>
+    @@FONTS@@
+    #root { position: absolute; inset: 0; overflow: hidden; background: #c24e30; font-family: 'Barlow', sans-serif; }
+    #h-tiles { position: absolute; inset: 0;
+      background-color: #c24e30;
+      background-image:
+        repeating-linear-gradient(90deg, transparent 0 132px, #ead9c3 132px 138px),
+        repeating-linear-gradient(0deg, transparent 0 132px, #ead9c3 132px 138px),
+        radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.10), rgba(0,0,0,.14)); }
+    #h-counter { position: absolute; left: 0; top: 770px; width: 1920px; height: 310px;
+      background: repeating-linear-gradient(90deg, transparent 0 420px, rgba(0,0,0,.14) 420px 425px), linear-gradient(#9b663a, #76472a); }
+    #h-counter::before { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 14px; background: #b98250; }
+    #h-clock { position: absolute; left: 140px; top: 110px; width: 640px; height: 300px; border-radius: 30px;
+      background: #17110d; border: 10px solid #2b211a; box-shadow: 0 18px 0 rgba(0,0,0,.18); }
+    #h-day { position: absolute; left: 44px; top: 26px; font-weight: 700; font-size: 40px; letter-spacing: .08em; color: #ff7a52; }
+    #h-digits { position: absolute; left: 40px; top: 72px; height: 200px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 210px;
+      line-height: 200px; color: #ff5a36; letter-spacing: 6px; display: flex; font-variant-numeric: tabular-nums; }
+    #h-roll { display: inline-block; height: 200px; overflow: hidden; }
+    #h-roll-in { display: flex; flex-direction: column; }
+    #h-title { position: absolute; left: 140px; top: 455px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 132px;
+      line-height: .93; color: #fff; text-shadow: 0 5px 0 rgba(0,0,0,.16); }
+    #h-title .y { color: #ffd23f; }
+    #h-title span { display: inline-block; }
+    #h-plate { position: absolute; left: 1030px; top: 430px; width: 760px; height: 400px; }
+    #h-q { position: absolute; left: 140px; top: 120px; width: 960px; padding: 44px 54px 50px; border-radius: 40px; background: #fff;
+      box-shadow: 0 16px 0 rgba(0,0,0,.16); transform-origin: 10% 100%; }
+    #h-q::after { content: ''; position: absolute; left: 90px; bottom: -46px; border: 26px solid transparent; border-top: 28px solid #fff; border-left: 26px solid #fff; }
+    #h-qk { font-weight: 700; font-size: 38px; letter-spacing: .1em; color: #c24e30; }
+    #h-qt { margin-top: 14px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 124px; line-height: .98; color: #14213d; }
+    #h-qt span { color: #cfd5df; }
+    .h-chip { position: absolute; padding: 12px 30px 14px; border-radius: 26px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 64px;
+      color: #fff; box-shadow: 0 10px 0 rgba(0,0,0,.18); }
+    #h-iris { position: absolute; inset: 0; background: #cfe3f7; clip-path: circle(0px at 1410px 640px); }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="h-tiles"></div>
+    <div id="h-counter"></div>
+    <svg id="h-plate" viewBox="0 0 760 400">
+      <ellipse cx="380" cy="318" rx="350" ry="74" fill="rgba(0,0,0,.22)"/>
+      <ellipse cx="380" cy="300" rx="352" ry="86" fill="#ffffff"/>
+      <ellipse cx="380" cy="300" rx="262" ry="60" fill="none" stroke="#e5e2dc" stroke-width="5"/>
+      <!-- cuña de tortilla: cara de corte (capas de patata y huevo), cara superior dorada y tostada, borde redondeado -->
+      <path d="M180,266 L590,252 L590,318 Q560,334 520,334 L180,316 Z" fill="#f2cf63"/>
+      <path d="M200,284 Q300,276 380,288 T570,280" fill="none" stroke="#f9e3a0" stroke-width="7" stroke-linecap="round"/>
+      <path d="M210,302 Q320,294 420,306 T575,300" fill="none" stroke="#f9e3a0" stroke-width="6" stroke-linecap="round"/>
+      <path d="M180,316 L520,334 Q560,334 590,318" fill="none" stroke="#c07a26" stroke-width="9" stroke-linecap="round"/>
+      <path d="M180,266 L590,252 Q628,196 548,140 Q470,96 400,150 Z" fill="#eaa93a"/>
+      <path d="M180,266 L590,252 Q628,196 548,140" fill="none" stroke="#b86e22" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M590,252 Q628,196 548,140" fill="none" stroke="#a9611c" stroke-width="16" stroke-linecap="round"/>
+      <g fill="#c8812b" opacity=".85"><ellipse cx="470" cy="200" rx="30" ry="12"/><ellipse cx="540" cy="226" rx="20" ry="9"/><ellipse cx="380" cy="236" rx="24" ry="8"/>
+        <ellipse cx="520" cy="172" rx="16" ry="7"/><ellipse cx="300" cy="252" rx="18" ry="6"/><ellipse cx="440" cy="160" rx="14" ry="6"/></g>
+      <line x1="440" y1="60" x2="452" y2="190" stroke="#e7c78c" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+    <div id="h-clock">
+      <div id="h-day">VIE · 18 DIC</div>
+      <div id="h-digits">13:0<span id="h-roll"><span id="h-roll-in"><span>6</span><span>7</span></span></span></div>
+    </div>
+    <div id="h-title"><span id="h-w1">PAUSA</span> <span id="h-w2">DEL</span><br /><span class="y" id="h-w3">PINCHO</span> <span class="y" id="h-w4">DE</span><br /><span class="y" id="h-w5">TORTILLA</span></div>
+    <div id="h-q">
+      <div id="h-qk">LA PREGUNTA DE SIEMPRE</div>
+      <div id="h-qt"><span id="h-q1">¿Qué</span> <span id="h-q2">modelo</span> <span id="h-q3">acierta</span> <span id="h-q4">más</span> <span id="h-q5">el</span> <span id="h-q6">tiempo?</span></div>
+    </div>
+    <div class="h-chip" id="h-c1" style="left:1180px;top:120px;background:#c98200">GFS</div>
+    <div class="h-chip" id="h-c2" style="left:1480px;top:250px;background:#1565c0">ECMWF</div>
+    <div class="h-chip" id="h-c3" style="left:1260px;top:320px;background:#7046c4">UKMO</div>
+    <div id="h-iris"></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true })
+      // reloj de bar: entra y el último dígito pasa de 13:06 a 13:07 con "siete"
+      tl.fromTo('#h-clock', { scale: 1.06 }, { scale: 1, duration: 0.8, ease: 'expo.out' }, 0)
+      tl.to('#h-roll-in', { y: -200, duration: 0.28, ease: 'power3.out' }, 2.12)
+      // el plato entra deslizando por el mostrador
+      tl.fromTo('#h-plate', { x: 1000, filter: 'blur(16px)' }, { x: 0, filter: 'blur(0px)', duration: 0.6, ease: 'expo.out' }, 2.5)
+      ;[['#h-w1', 2.78], ['#h-w2', 3.12], ['#h-w3', 3.28], ['#h-w4', 3.58], ['#h-w5', 3.68]].forEach(([id, t]) =>
+        tl.fromTo(id, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power2.out' }, t))
+      // salen reloj y título
+      tl.to('#h-clock, #h-title', { opacity: 0, y: -50, filter: 'blur(8px)', duration: 0.25, ease: 'power3.in' }, 4.42)
+      // la pregunta: bocadillo y palabras de gris a tinta según la voz
+      tl.fromTo('#h-q', { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'expo.out' }, 4.7)
+      ;[['#h-q1', 6.43], ['#h-q2', 7.13], ['#h-q3', 7.39], ['#h-q4', 7.79], ['#h-q5', 7.97], ['#h-q6', 8.13]].forEach(([id, t]) =>
+        tl.to(id, { color: '#14213d', duration: 0.1, ease: 'none' }, t))
+      // los modelos aparecen en la conversación con "aficionados"
+      ;[['#h-c1', 5.89, -6], ['#h-c2', 6.05, 5], ['#h-c3', 6.21, -3]].forEach(([id, t, r]) =>
+        tl.fromTo(id, { scale: 0, rotation: 0 }, { scale: 1, rotation: r, duration: 0.5, ease: 'back.out(1.7)' }, t))
+      // el plato se convierte en el mar del mapa siguiente
+      tl.to('#h-q, .h-chip', { opacity: 0, filter: 'blur(10px)', duration: 0.2, ease: 'power3.in' }, 8.45)
+      tl.to('#h-iris', { clipPath: 'circle(2300px at 1410px 640px)', duration: 0.6, ease: 'power2.in' }, 8.52)
+      window.__timelines['hook'] = tl
+    })()
+  </script>
+</template>

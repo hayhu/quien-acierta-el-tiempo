@@ -1,0 +1,113 @@
+<template>
+  <style>
+    @@FONTS@@
+    #root { position: absolute; inset: 0; overflow: hidden; background: #cfe3f7; font-family: 'Barlow', sans-serif; color: #0c1a2e; }
+    #m-all { position: absolute; inset: 0; }
+    #m-box { position: absolute; left: 840px; top: 70px; width: 1000px; height: @@MALLA_H@@px; border-radius: 26px; overflow: hidden;
+      box-shadow: 0 0 0 3px #a9c4e4; }
+    #m-cam { position: absolute; left: 0; top: 0; width: 1000px; height: @@MALLA_H@@px; transform-origin: @@MALLA_ORIGIN@@; }
+    .m-layer { position: absolute; left: 0; top: 0; }
+    #m-cells { clip-path: circle(0px at @@MALLA_ORIGIN@@); }
+    #m-vx { clip-path: inset(0 0 100% 0); }
+    #m-hy { clip-path: inset(0 100% 0 0); }
+    .m-k { position: absolute; left: 130px; font-weight: 700; font-size: 40px; letter-spacing: .08em; color: #1d6fd6; }
+    .m-big { position: absolute; left: 130px; width: 680px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 104px; line-height: .96; }
+    .m-big span { display: inline-block; }
+    .m-txt { position: absolute; left: 130px; width: 660px; font-weight: 600; font-size: 46px; line-height: 1.18; color: #23395b; }
+    #m-num { position: absolute; left: 124px; top: 430px; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 230px; line-height: 1; color: #ff4a2b; }
+    #m-num small { font-size: 110px; }
+    #m-rack { position: absolute; left: 130px; top: 610px; width: 170px; }
+    .m-slab { height: 46px; margin-bottom: 10px; border-radius: 10px; background: #1a2c4a; position: relative; }
+    .m-led { position: absolute; top: 17px; width: 12px; height: 12px; border-radius: 6px; background: #3b5378; }
+    #m-list { position: absolute; left: 1180px; top: 50px; width: 680px; }
+    #m-lk { font-weight: 700; font-size: 36px; letter-spacing: .1em; color: #1d6fd6; margin-bottom: 18px; }
+    .m-row { position: relative; height: 122px; padding-left: 40px; }
+    .m-bar { position: absolute; left: 0; top: 8px; width: 18px; height: 98px; border-radius: 9px; transform-origin: 50% 100%; }
+    .m-name { font-family: 'Barlow Condensed'; font-weight: 800; font-size: 82px; line-height: .95; }
+    .m-who { font-weight: 600; font-size: 32px; color: #3a5276; }
+  </style>
+  <div id="root" data-composition-id="malla" data-width="1920" data-height="1080">
+    <div id="m-all">
+      <div id="m-box">
+        <div id="m-cam">
+          @@MALLA_BASE@@
+          @@MALLA_CELLS@@
+          @@MALLA_VX@@
+          @@MALLA_HY@@
+          @@MALLA_TOP@@
+        </div>
+      </div>
+      <!-- estado 1: qué es un modelo -->
+      <div id="m-s1">
+        <div class="m-k" style="top:150px">¿QUÉ ES UN MODELO?</div>
+        <div class="m-big" style="top:215px"><span id="m-a1">Un programa</span> <span id="m-a2">que simula</span> <span id="m-a3">la atmósfera</span></div>
+        <div id="m-rack">
+          <div class="m-slab"><i class="m-led" style="left:18px"></i><i class="m-led" style="left:40px"></i><i class="m-led" style="left:62px"></i></div>
+          <div class="m-slab"><i class="m-led" style="left:18px"></i><i class="m-led" style="left:40px"></i><i class="m-led" style="left:62px"></i></div>
+          <div class="m-slab"><i class="m-led" style="left:18px"></i><i class="m-led" style="left:40px"></i><i class="m-led" style="left:62px"></i></div>
+        </div>
+        <div class="m-txt" id="m-a4" style="left:330px;top:640px;width:460px">en un<br />superordenador</div>
+      </div>
+      <!-- estado 2: la malla -->
+      <div id="m-s2">
+        <div class="m-big" style="top:150px"><span id="m-b1">Divide el mapa</span> <span id="m-b2">en cuadrados</span></div>
+        <div id="m-num">10–25 <small>km</small></div>
+        <div class="m-txt" id="m-b3" style="top:680px">y en cada uno calcula el tiempo que hará</div>
+      </div>
+      <!-- estado 3: los modelos -->
+      <div id="m-list">
+        <div id="m-lk">LOS GRANDES MODELOS</div>
+        <div class="m-row" id="m-r1"><i class="m-bar" style="background:#1565c0"></i><div class="m-name" style="color:#1565c0">ECMWF IFS</div><div class="m-who">Europa · Centro Europeo de Predicción</div></div>
+        <div class="m-row" id="m-r2"><i class="m-bar" style="background:#e0301e"></i><div class="m-name" style="color:#e0301e">ECMWF AIFS</div><div class="m-who">Europa · con inteligencia artificial</div></div>
+        <div class="m-row" id="m-r3"><i class="m-bar" style="background:#c98200"></i><div class="m-name" style="color:#c98200">GFS</div><div class="m-who">Estados Unidos · NOAA</div></div>
+        <div class="m-row" id="m-r4"><i class="m-bar" style="background:#0f8a7b"></i><div class="m-name" style="color:#0f8a7b">ICON</div><div class="m-who">Alemania · DWD</div></div>
+        <div class="m-row" id="m-r5"><i class="m-bar" style="background:#7046c4"></i><div class="m-name" style="color:#7046c4">UKMO</div><div class="m-who">Reino Unido · Met Office</div></div>
+        <div class="m-row" id="m-r6"><i class="m-bar" style="background:#5f6b7b"></i><div class="m-name" style="color:#5f6b7b">GEM</div><div class="m-who">Canadá</div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true })
+      const D = 18.33
+      // el mapa llega desde el plato (ya es mar) y las nubes cruzan todo el plano: la atmósfera simulada
+      tl.fromTo('#m-box', { opacity: 0, scale: 1.05, filter: 'blur(10px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.45, ease: 'expo.out' }, 0)
+      tl.fromTo('#m-clouds', { x: -60 }, { x: 260, duration: D, ease: 'none' }, 0)
+      // 1 · qué es un modelo
+      tl.fromTo('.m-k', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.45)
+      ;[['#m-a1', 1.05], ['#m-a2', 1.72], ['#m-a3', 2.18]].forEach(([id, t]) =>
+        tl.fromTo(id, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.16, ease: 'power2.out' }, t))
+      tl.fromTo('#m-rack', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 2.85)
+      tl.fromTo('#m-a4', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18 }, 2.95)
+      // las luces del superordenador trabajan
+      const leds = gsap.utils.toArray('.m-led')
+      for (let k = 0; k < 14; k++) leds.forEach((l, i) => tl.set(l, { background: ((i * 7 + k * 3) % 5 < 2) ? '#45e08a' : '#3b5378' }, 3.0 + k * 0.08))
+      tl.to('#m-s1', { opacity: 0, filter: 'blur(10px)', duration: 0.2, ease: 'power3.in' }, 4.05)
+      // 2 · la malla: se dibuja la rejilla
+      tl.fromTo('#m-b1', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.16 }, 4.29)
+      tl.fromTo('#m-b2', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.16 }, 5.2)
+      tl.to('#m-vx', { clipPath: 'inset(0 0 0% 0)', duration: 0.7, ease: 'power2.inOut' }, 4.4)
+      tl.to('#m-hy', { clipPath: 'inset(0 0% 0 0)', duration: 0.7, ease: 'power2.inOut' }, 4.65)
+      // punch-in a la celda de Madrid con "10 a 25 kilómetros"
+      tl.to('#m-cam', { scale: 3.6, duration: 0.8, ease: 'power2.inOut' }, 5.7)
+      tl.to('#m-hl', { opacity: 1, duration: 0.2 }, 6.2)
+      tl.fromTo('#m-num', { opacity: 0, scale: 1.15, filter: 'blur(12px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.35, ease: 'expo.out' }, 5.95)
+      tl.to('#m-cam', { scale: 1, duration: 0.75, ease: 'power2.inOut' }, 7.45)
+      tl.to('#m-hl', { opacity: 0, duration: 0.2 }, 7.4)
+      // "calcula qué pasará en cada uno": la temperatura se extiende celda a celda
+      tl.fromTo('#m-b3', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18 }, 7.83)
+      tl.to('#m-cells', { clipPath: 'circle(1300px at @@MALLA_ORIGIN@@)', duration: 1.6, ease: 'power2.in' }, 8.0)
+      tl.to('#m-s2', { opacity: 0, filter: 'blur(10px)', duration: 0.2, ease: 'power3.in' }, 9.55)
+      // 3 · el mapa se aparta y llegan los modelos, cada uno cuando se nombra
+      tl.to('#m-box', { x: -700, duration: 0.8, ease: 'power2.inOut' }, 9.6)
+      tl.fromTo('#m-lk', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 10.1)
+      ;[['#m-r1', 10.91], ['#m-r2', 12.49], ['#m-r3', 14.31], ['#m-r4', 15.25], ['#m-r5', 15.83], ['#m-r6', 16.33]].forEach(([id, t]) => {
+        tl.fromTo(id, { opacity: 0, x: 70, filter: 'blur(10px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.42, ease: 'expo.out' }, t - 0.05)
+        tl.fromTo(id + ' .m-bar', { scaleY: 0 }, { scaleY: 1, duration: 0.45, ease: 'back.out(1.6)' }, t)
+      })
+      // whip a la escena siguiente
+      tl.to('#m-all', { x: -420, opacity: 0, filter: 'blur(20px)', duration: 0.34, ease: 'power3.in' }, D - 0.38)
+      window.__timelines['malla'] = tl
+    })()
+  </script>
+</template>
